@@ -27,7 +27,9 @@
                 <DockPanel x:Name="MenuPanel" Margin="18">
                     <StackPanel DockPanel.Dock="Top">
                         <DockPanel>
-                            <CheckBox x:Name="SoundBox" DockPanel.Dock="Right" Content="Ton" Click="OnSoundToggled"/>
+                            <Button DockPanel.Dock="Right" Content="&#xE713;  Brett &amp; Figuren" Padding="10,6" FontWeight="Normal"
+                                    VerticalAlignment="Center" Click="OnOpenSettings" ToolTip="Aussehen von Brett und Figuren, Ton"
+                                    FontFamily="Segoe MDL2 Assets, Segoe UI"/>
                             <TextBlock Text="Schachtrainer" FontSize="24" FontWeight="SemiBold"/>
                         </DockPanel>
                         <UniformGrid Columns="2" Margin="0,14,0,16">
@@ -161,6 +163,50 @@
                             <TextBlock x:Name="TrapDescriptionText" TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="20" Visibility="Collapsed"/>
                         </StackPanel>
                     </ScrollViewer>
+                </DockPanel>
+
+                <!-- Board and piece settings -->
+                <DockPanel x:Name="SettingsPanel" Margin="18" Visibility="Collapsed">
+                    <TextBlock DockPanel.Dock="Top" Text="Brett &amp; Figuren" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBlock DockPanel.Dock="Top" Text="Die Änderung siehst du gleich auf dem Brett." Foreground="{StaticResource Muted}" Margin="0,0,0,12"/>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <CheckBox x:Name="CoordinatesBox" Content="Koordinaten anzeigen" Click="OnSettingChanged" Margin="0,0,0,8"/>
+                        <CheckBox x:Name="LegalMovesBox" Content="Mögliche Züge anzeigen" Click="OnSettingChanged" Margin="0,0,0,8"/>
+                        <CheckBox x:Name="SoundBox" Content="Ton" Click="OnSoundToggled" Margin="0,0,0,14"/>
+                        <Button Content="Fertig" Style="{StaticResource Primary}" Click="OnBackToMenu"/>
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Margin="0,0,6,0">
+                            <TextBlock DockPanel.Dock="Top" Text="Figuren" Foreground="{StaticResource Muted}" Margin="8,0,0,6"/>
+                            <ListBox x:Name="PieceStyleList" SelectionChanged="OnSettingChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <Image Source="{Binding Preview}" Width="96" Height="32" HorizontalAlignment="Left"/>
+                                            <TextBlock Text="{Binding Name}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                        <DockPanel Grid.Column="1" Margin="6,0,0,0">
+                            <TextBlock DockPanel.Dock="Top" Text="Brett" Foreground="{StaticResource Muted}" Margin="8,0,0,6"/>
+                            <ListBox x:Name="BoardThemeList" SelectionChanged="OnSettingChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <Image Source="{Binding Preview}" Width="96" Height="32" HorizontalAlignment="Left"/>
+                                            <TextBlock Text="{Binding Name}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Grid>
                 </DockPanel>
 
                 <!-- Own trap editor -->

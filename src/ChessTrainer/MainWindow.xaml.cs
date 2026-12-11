@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         SoundBox.IsChecked = _progress.Sound;
         MinRatingBox.Text = _progress.MinRating.ToString();
         MaxRatingBox.Text = _progress.MaxRating.ToString();
+        ApplyLook();
         Board.MoveRequested += OnBoardMove;
         Board.Show(Position.Start);
         Loaded += async (_, _) => await OpenDatabaseAsync();
@@ -138,6 +139,13 @@ public partial class MainWindow : Window
             var trap = AllTraps.First(t => t.Id == action[5..]);
             StartPuzzle(trap.ToPuzzle(), null, "Nächste Falle", practiceOnly: true);
         }
+        else if (action == "settings") OnOpenSettings(this, new RoutedEventArgs());
+        else if (action.StartsWith("look:"))
+        {
+            var parts = action.Split(':');
+            Board.Pieces = Controls.PieceStyles.Get(parts[1]);
+            Board.Theme = Controls.BoardThemes.Get(parts[2]);
+        }
         else if (action == "start") OnStartTactics(this, new RoutedEventArgs());
         else if (action == "hint") OnHint(this, new RoutedEventArgs());
         else if (action == "solve") OnSolution(this, new RoutedEventArgs());
@@ -175,7 +183,7 @@ public partial class MainWindow : Window
 
     private void ShowPanel(FrameworkElement panel)
     {
-        foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel })
+        foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel, SettingsPanel })
             p.Visibility = p == panel ? Visibility.Visible : Visibility.Collapsed;
     }
 

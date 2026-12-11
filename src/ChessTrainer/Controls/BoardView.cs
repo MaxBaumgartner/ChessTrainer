@@ -13,19 +13,12 @@ namespace ChessTrainer.Controls;
 /// </summary>
 public sealed class BoardView : FrameworkElement
 {
-    private static readonly Brush Light = Frozen(Color.FromRgb(0xEB, 0xEC, 0xD0));
-    private static readonly Brush Dark = Frozen(Color.FromRgb(0x73, 0x95, 0x52));
     private static readonly Brush LastMoveTint = Frozen(Color.FromArgb(0x70, 0xF6, 0xF6, 0x69));
     private static readonly Brush SelectedTint = Frozen(Color.FromArgb(0x90, 0xF6, 0xF6, 0x69));
     private static readonly Brush HintTint = Frozen(Color.FromArgb(0xA0, 0x5B, 0xB5, 0xF0));
     private static readonly Brush WrongTint = Frozen(Color.FromArgb(0xA0, 0xE0, 0x4C, 0x4C));
     private static readonly Brush CheckTint = Frozen(Color.FromArgb(0xB0, 0xE0, 0x3C, 0x3C));
     private static readonly Brush TargetDot = Frozen(Color.FromArgb(0x30, 0, 0, 0));
-    private static readonly Brush WhiteFill = Frozen(Color.FromRgb(0xFA, 0xFA, 0xFA));
-    private static readonly Brush BlackFill = Frozen(Color.FromRgb(0x26, 0x24, 0x21));
-    private static readonly Pen WhiteOutline = FrozenPen(Color.FromRgb(0x26, 0x24, 0x21), 1.4);
-    private static readonly Pen BlackOutline = FrozenPen(Color.FromRgb(0x8A, 0x88, 0x84), 0.9);
-    private static readonly Typeface PieceFace = new(new FontFamily("Segoe UI Symbol"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
     private static readonly Typeface CoordFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
     private Position _position = Position.Start;
@@ -33,7 +26,6 @@ public sealed class BoardView : FrameworkElement
     private int _dragFrom = -1;
     private Point _dragPoint;
     private bool _dragging;
-    private readonly Dictionary<(PieceType, double), Geometry> _glyphs = [];
 
     // A move slides for a moment: the piece is drawn between its squares, the rest already where it ends.
     private Move? _anim;
@@ -51,6 +43,12 @@ public sealed class BoardView : FrameworkElement
     public event Action<Move>? MoveRequested;
 
     public Position Position => _position;
+
+    public PieceStyle Pieces { get; set { field = value; InvalidateVisual(); } } = PieceStyles.All[0];
+    public BoardTheme Theme { get; set { field = value; InvalidateVisual(); } } = BoardThemes.All[0];
+    public bool ShowCoordinates { get; set { field = value; InvalidateVisual(); } } = true;
+    /// <summary>Dots on the squares the selected piece can go to.</summary>
+    public bool ShowLegalMoves { get; set { field = value; InvalidateVisual(); } } = true;
 
     /// <summary>Black at the bottom.</summary>
     public bool Flipped { get; set { field = value; InvalidateVisual(); } }
@@ -129,13 +127,13 @@ public sealed class BoardView : FrameworkElement
     {
         double s = SquareSize;
         if (s <= 0) return;
-        var legalTargets = _selected >= 0 ? _position.LegalMoves().Where(m => m.From == _selected).Select(m => m.To).ToHashSet() : [];
+        var legalTargets = _selected >= 0 && ShowLegalMoves ? _position.LegalMoves().Where(m => m.From == _selected).Select(m => m.To).ToHashSet() : [];
         int checkedKing = _position.IsCheck ? _position.KingSquare(_position.SideToMove) : -1;
 
+        Theme.Draw(dc, s);
         for (int sq = 0; sq < 64; sq++)
         {
             var rect = SquareRect(sq);
-            dc.DrawRectangle(Square.IsDark(sq) ? Dark : Light, null, rect);
             if (LastMove is { } last && (sq == last.From || sq == last.To)) dc.DrawRectangle(LastMoveTint, null, rect);
             if (sq == _selected) dc.DrawRectangle(SelectedTint, null, rect);
             if (sq == HintSquare) dc.DrawRectangle(HintTint, null, rect);
@@ -144,7 +142,7 @@ public sealed class BoardView : FrameworkElement
                 dc.DrawEllipse(new RadialGradientBrush(Color.FromArgb(0xE0, 0xFF, 0x30, 0x30), Colors.Transparent),
                     null, new Point(rect.X + s / 2, rect.Y + s / 2), s * 0.55, s * 0.55);
         }
-        DrawCoordinates(dc, s);
+        if (ShowCoordinates) DrawCoordinates(dc, s);
 
         for (int sq = 0; sq < 64; sq++)
         {
@@ -185,47 +183,18 @@ public sealed class BoardView : FrameworkElement
             int fileSquare = Square.Of(Flipped ? 7 - i : i, Flipped ? 7 : 0);
             var fileRect = SquareRect(fileSquare);
             var fileText = new FormattedText(((char)('a' + Square.File(fileSquare))).ToString(), CultureInfo.InvariantCulture,
-                FlowDirection.LeftToRight, CoordFace, size, Square.IsDark(fileSquare) ? Light : Dark, dpi);
+                FlowDirection.LeftToRight, CoordFace, size, Square.IsDark(fileSquare) ? Theme.CoordOnDark : Theme.CoordOnLight, dpi);
             dc.DrawText(fileText, new Point(fileRect.Right - fileText.Width - s * 0.05, fileRect.Bottom - fileText.Height - s * 0.01));
 
             int rankSquare = Square.Of(Flipped ? 7 : 0, Flipped ? i : 7 - i);
             var rankRect = SquareRect(rankSquare);
             var rankText = new FormattedText(((char)('1' + Square.Rank(rankSquare))).ToString(), CultureInfo.InvariantCulture,
-                FlowDirection.LeftToRight, CoordFace, size, Square.IsDark(rankSquare) ? Light : Dark, dpi);
+                FlowDirection.LeftToRight, CoordFace, size, Square.IsDark(rankSquare) ? Theme.CoordOnDark : Theme.CoordOnLight, dpi);
             dc.DrawText(rankText, new Point(rankRect.X + s * 0.05, rankRect.Y + s * 0.02));
         }
     }
 
-    private void DrawPiece(DrawingContext dc, Piece piece, Rect rect)
-    {
-        var glyph = Glyph(piece.Type, rect.Width);
-        dc.PushTransform(new TranslateTransform(rect.X, rect.Y));
-        bool white = piece.Color == PieceColor.White;
-        dc.DrawGeometry(white ? WhiteFill : BlackFill, white ? WhiteOutline : BlackOutline, glyph);
-        dc.Pop();
-    }
-
-    /// <summary>The filled chess glyph for a piece type, centred in a square of the given size.</summary>
-    private Geometry Glyph(PieceType type, double size)
-    {
-        size = Math.Round(size, 1);
-        if (_glyphs.TryGetValue((type, size), out var cached)) return cached;
-        string ch = type switch
-        {
-            PieceType.King => "♚", PieceType.Queen => "♛", PieceType.Rook => "♜",
-            PieceType.Bishop => "♝", PieceType.Knight => "♞", _ => "♟"
-        };
-        var text = new FormattedText(ch, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, PieceFace, size * 0.82,
-            Brushes.Black, VisualTreeHelper.GetDpi(this).PixelsPerDip);
-        var geometry = text.BuildGeometry(new Point(0, 0));
-        var bounds = geometry.Bounds;
-        var group = new GeometryGroup { FillRule = FillRule.Nonzero };
-        group.Children.Add(geometry);
-        group.Transform = new TranslateTransform(size / 2 - (bounds.X + bounds.Width / 2), size * 0.52 - (bounds.Y + bounds.Height / 2));
-        group.Freeze();
-        _glyphs[(type, size)] = group;
-        return group;
-    }
+    private void DrawPiece(DrawingContext dc, Piece piece, Rect rect) => Pieces.Draw(dc, piece, rect);
 
     private void DrawArrow(DrawingContext dc, Move move, double s)
     {

@@ -37,6 +37,10 @@ public sealed class Progress
 
     // Settings kept with the progress.
     public bool Sound { get; set; } = true;
+    public string PieceStyle { get; set; } = "standard";
+    public string BoardTheme { get; set; } = "gruen";
+    public bool ShowCoordinates { get; set; } = true;
+    public bool ShowLegalMoves { get; set; } = true;
     public int MinRating { get; set; } = 1000;
     public int MaxRating { get; set; } = 1600;
     /// <summary>Themes chosen for training; empty means all.</summary>

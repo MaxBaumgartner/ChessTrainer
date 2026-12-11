@@ -419,23 +419,6 @@
                     </ScrollViewer>
                 </DockPanel>
 
-                <!-- Choosing openings (shown on the first start) -->
-                <DockPanel x:Name="OnboardPanel" Margin="18" Visibility="Collapsed">
-                    <StackPanel DockPanel.Dock="Top">
-                        <TextBlock x:Name="OnboardTitle" FontSize="24" FontWeight="SemiBold"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,4,0,12"
-                                   Text="Welche Eröffnungen willst du lernen? Nimm, was du spielst oder spielen willst. Ein Klick zeigt die Stellung auf dem Brett. Du kannst das später jederzeit ändern."/>
-                    </StackPanel>
-                    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-                        <TextBlock x:Name="OnboardCount" Foreground="{StaticResource Muted}" Margin="0,0,0,8"/>
-                        <Button Content="Fertig" Style="{StaticResource Primary}" Click="OnOnboardDone"/>
-                        <Button x:Name="OnboardSkip" Margin="0,8,0,0" Click="OnOnboardSkip"/>
-                    </StackPanel>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel x:Name="OnboardList" Margin="0,0,10,0"/>
-                    </ScrollViewer>
-                </DockPanel>
-
                 <!-- A game against the computer, or an endgame -->
                 <DockPanel x:Name="GamePanel" Margin="18" Visibility="Collapsed">
                     <StackPanel DockPanel.Dock="Top">
@@ -537,6 +520,33 @@
                 </DockPanel>
             </Grid>
         </Border>
+
+        <!-- Choosing openings: colour, first move, pictures (shown on the first start) -->
+        <Grid x:Name="OnboardOverlay" Grid.ColumnSpan="2" Background="{StaticResource Bg}" Visibility="Collapsed">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="8,0,8,0">
+                    <Button x:Name="OnboardBack" DockPanel.Dock="Left" Padding="14,8" Margin="0,0,16,0" VerticalAlignment="Center"
+                            Click="OnOnboardBack" ToolTip="Zurück (auch mit der seitlichen Maustaste)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,1,8,0"/>
+                            <TextBlock Text="Zurück"/>
+                        </StackPanel>
+                    </Button>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="OnboardCount" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,16,0"/>
+                        <Button x:Name="OnboardSkip" Padding="16,8" Margin="0,0,8,0" Click="OnOnboardSkip"/>
+                        <Button Content="Fertig" Style="{StaticResource Primary}" Padding="34,8" Click="OnOnboardDone"/>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="OnboardTitle" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="OnboardHint" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+                <ScrollViewer x:Name="OnboardScroll" VerticalScrollBarVisibility="Auto" Margin="0,14,0,0">
+                    <ContentControl x:Name="OnboardContent"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
 
         <Border x:Name="Toast" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10"
                 Background="#3E552A" CornerRadius="10" Padding="18,12" Visibility="Collapsed" IsHitTestVisible="False">

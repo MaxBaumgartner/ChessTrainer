@@ -46,6 +46,7 @@ public partial class MainWindow : Window
         ApplyLook();
         Board.MoveRequested += OnBoardMove;
         Board.SquareClicked += OnBoardSquare;
+        PreviewMouseDown += OnSideMouseButton;
         Board.Show(Position.Start);
         Loaded += async (_, _) => await OpenDatabaseAsync();
         Closed += async (_, _) =>
@@ -140,7 +141,7 @@ public partial class MainWindow : Window
         if (action == "tab:traps") TabTraps.IsChecked = true;
         else if (action == "tab:openings") TabOpenings.IsChecked = true;
         else if (action == "onboard") ShowOnboarding(first: true);
-        else if (action.StartsWith("preview:")) PreviewOpening(Openings.All.First(o => o.Id == action[8..]));
+        else if (action.StartsWith("wiz:")) WizardSnapshot(action[4..]);
         else if (action.StartsWith("choose:"))
         {
             _progress.ChosenOpenings = [.. action[7..].Split(',')];
@@ -274,7 +275,7 @@ public partial class MainWindow : Window
 
     private void ShowPanel(FrameworkElement panel)
     {
-        foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel, SettingsPanel, ExercisePanel, GamePanel, OpeningPanel, OnboardPanel })
+        foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel, SettingsPanel, ExercisePanel, GamePanel, OpeningPanel })
             p.Visibility = p == panel ? Visibility.Visible : Visibility.Collapsed;
     }
 

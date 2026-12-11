@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using ChessTrainer.Core.Chess;
 using ChessTrainer.Core.Training;
@@ -41,62 +42,206 @@ public partial class MainWindow
 
     #region First-start choice
 
+    /// <summary>One page of the choice: no colour yet, a colour, or a colour and a first move.</summary>
+    private sealed record WizardStep(PieceColor? Color, string? FirstMove);
+
+    private readonly List<WizardStep> _wizard = [];
+    private int _wizardAt;
+    private HashSet<string> _onboardChosen = [];
+
+    private static string FirstMove(Opening opening) => San.Tokens(opening.Moves).First();
+
+    private static string FirstMoveName(string move) => move switch
+    {
+        "e4" => "Königsbauer", "d4" => "Damenbauer", "c4" => "Englisch", "Nf3" => "Réti", _ => ""
+    };
+
     private void ShowOnboarding(bool first)
     {
         _onboardFirst = first;
         _generation++;
         _opening = null;
-        OnboardTitle.Text = first ? "Willkommen!" : "Eröffnungen auswählen";
+        _onboardChosen = [.. _progress.ChosenOpenings ?? []];
         OnboardSkip.Content = first ? "Später auswählen" : "Abbrechen";
-        OnboardList.Children.Clear();
-        _onboardBoxes.Clear();
-        var chosen = _progress.ChosenOpenings ?? [];
-        var muted = (Brush)FindResource("Muted");
-        foreach (string group in Openings.Groups)
-        {
-            OnboardList.Children.Add(new TextBlock
-            {
-                Text = group, FontSize = 16, FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(0, OnboardList.Children.Count == 0 ? 0 : 14, 0, 6)
-            });
-            foreach (var opening in Openings.All.Where(o => o.Group == group))
-            {
-                var texts = new StackPanel();
-                texts.Children.Add(new TextBlock { Text = opening.Name, FontWeight = FontWeights.SemiBold });
-                texts.Children.Add(new TextBlock { Text = opening.Description, Foreground = muted, FontSize = 12, TextWrapping = TextWrapping.Wrap });
-                var box = new CheckBox { Content = texts, IsChecked = chosen.Contains(opening.Id), Margin = new Thickness(0, 0, 0, 8) };
-                box.Click += (_, _) =>
-                {
-                    PreviewOpening(opening);
-                    UpdateOnboardCount();
-                };
-                _onboardBoxes[opening.Id] = box;
-                OnboardList.Children.Add(box);
-            }
-        }
-        Board.Interactive = null;
-        Board.Arrow = null;
-        UpdateOnboardCount();
-        ShowPanel(OnboardPanel);
+        _wizard.Clear();
+        _wizard.Add(new WizardStep(null, null));
+        _wizardAt = 0;
+        RenderWizard();
+        OnboardOverlay.Visibility = Visibility.Visible;
     }
 
-    private void PreviewOpening(Opening opening)
+    private void GoWizard(WizardStep step)
     {
-        Board.Flipped = opening.Side == PieceColor.Black;
-        Board.Show(opening.End);
-        Board.LastMove = opening.Line[^1];
-        BoardCaption.Text = $"{opening.Name} – Stellung nach {(opening.Line.Count + 1) / 2} Zügen";
+        _wizard.RemoveRange(_wizardAt + 1, _wizard.Count - _wizardAt - 1);
+        _wizard.Add(step);
+        _wizardAt = _wizard.Count - 1;
+        RenderWizard();
+    }
+
+    private void WizardBack()
+    {
+        if (_wizardAt == 0) return;
+        _wizardAt--;
+        RenderWizard();
+    }
+
+    private void WizardForward()
+    {
+        if (_wizardAt >= _wizard.Count - 1) return;
+        _wizardAt++;
+        RenderWizard();
+    }
+
+    private void OnOnboardBack(object sender, RoutedEventArgs e) => WizardBack();
+
+    /// <summary>The side buttons of the mouse go back and forward in the opening choice.</summary>
+    private void OnSideMouseButton(object sender, MouseButtonEventArgs e)
+    {
+        if (OnboardOverlay.Visibility != Visibility.Visible) return;
+        if (e.ChangedButton == MouseButton.XButton1) WizardBack();
+        else if (e.ChangedButton == MouseButton.XButton2) WizardForward();
+        else return;
+        e.Handled = true;
+    }
+
+    private void RenderWizard()
+    {
+        var step = _wizard[_wizardAt];
+        OnboardBack.Visibility = _wizardAt > 0 ? Visibility.Visible : Visibility.Collapsed;
+        const string mouse = " Mit den seitlichen Maustasten gehst du zurück und vor.";
+        var tiles = new List<Border>();
+        bool pictures = false;
+        if (step.Color is not { } color)
+        {
+            OnboardTitle.Text = _onboardFirst ? "Willkommen! Welche Farbe willst du üben?" : "Eröffnungen auswählen: welche Farbe?";
+            OnboardHint.Text = "Du kannst danach auch die andere Farbe dazunehmen und alles später ändern." + mouse;
+            foreach (var c in new[] { PieceColor.White, PieceColor.Black })
+            {
+                int n = Openings.All.Count(o => o.Side == c && _onboardChosen.Contains(o.Id));
+                var target = new WizardStep(c, null);
+                tiles.Add(WizardTile(Position.Start, c == PieceColor.Black, null, Notation.ColorName(c),
+                    Chosen(n), null, () => GoWizard(target)));
+            }
+        }
+        else if (step.FirstMove is not { } move)
+        {
+            OnboardTitle.Text = color == PieceColor.White ? "Weiß: Womit eröffnest du?" : "Schwarz: Wogegen willst du gewappnet sein?";
+            OnboardHint.Text = "Wähl den ersten Zug von Weiß." + mouse;
+            foreach (var group in Openings.All.Where(o => o.Side == color).GroupBy(FirstMove))
+            {
+                var position = Position.Start;
+                var firstMove = San.Parse(position, group.Key);
+                int n = group.Count(o => _onboardChosen.Contains(o.Id));
+                string name = FirstMoveName(group.Key);
+                string title = (color == PieceColor.White ? "1." : "Gegen 1.") + Notation.German(group.Key);
+                string sub = (name.Length > 0 ? name + " · " : "") + (group.Count() == 1 ? "1 Eröffnung" : $"{group.Count()} Eröffnungen") +
+                             (n > 0 ? " · " + Chosen(n) : "");
+                var target = new WizardStep(color, group.Key);
+                tiles.Add(WizardTile(position.Play(firstMove), color == PieceColor.Black, firstMove, title, sub, null, () => GoWizard(target)));
+            }
+        }
+        else
+        {
+            pictures = true;
+            OnboardTitle.Text = $"{Notation.ColorName(color)} · {(color == PieceColor.White ? "1." : "gegen 1.")}{Notation.German(move)}";
+            OnboardHint.Text = "Klick auf ein Bild, um die Eröffnung auszuwählen (✓). Nimm so viele du willst." + mouse;
+            foreach (var opening in Openings.All.Where(o => o.Side == color && FirstMove(o) == move))
+            {
+                var id = opening.Id;
+                Border? tile = null;
+                tile = WizardTile(opening.End, color == PieceColor.Black, opening.Line[^1], opening.Name, opening.Description,
+                    _onboardChosen.Contains(id), () =>
+                    {
+                        if (!_onboardChosen.Remove(id)) _onboardChosen.Add(id);
+                        SetTileChecked(tile!, _onboardChosen.Contains(id));
+                        UpdateOnboardCount();
+                    });
+                tiles.Add(tile);
+            }
+        }
+        int columns = pictures ? 4 : tiles.Count;
+        var grid = new System.Windows.Controls.Primitives.UniformGrid
+        {
+            Columns = columns,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            MaxWidth = pictures ? 1000 : columns * 340
+        };
+        foreach (var tile in tiles) grid.Children.Add(tile);
+        OnboardContent.Content = grid;
+        OnboardScroll.ScrollToTop();
+        UpdateOnboardCount();
+
+        static string Chosen(int n) => n == 0 ? "noch nichts ausgewählt" : $"{n} ausgewählt";
+    }
+
+    /// <summary>A picture of a position with a title; a check mark when <paramref name="check"/> is true.</summary>
+    private Border WizardTile(Position position, bool flipped, Move? last, string title, string sub, bool? check, Action click)
+    {
+        var board = new Controls.BoardView
+        {
+            Width = 320, Height = 320, Pieces = Board.Pieces, Theme = Board.Theme, ShowCoordinates = false,
+            Flipped = flipped, IsHitTestVisible = false, Focusable = false
+        };
+        board.Show(position);
+        board.LastMove = last;
+        var picture = new Grid();
+        picture.Children.Add(new Viewbox { Child = board, Stretch = Stretch.Uniform });
+        if (check != null)
+        {
+            var dim = new Border { Background = new SolidColorBrush(Color.FromArgb(0x55, 0, 0, 0)), Tag = "dim" };
+            var badge = new Border
+            {
+                Tag = "badge", Width = 52, Height = 52, CornerRadius = new CornerRadius(26),
+                Background = (Brush)FindResource("Accent"), BorderBrush = Brushes.White, BorderThickness = new Thickness(3),
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock
+                {
+                    Text = "\uE73E", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 24, Foreground = Brushes.White,
+                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+                }
+            };
+            picture.Children.Add(dim);
+            picture.Children.Add(badge);
+        }
+        var stack = new StackPanel();
+        stack.Children.Add(picture);
+        stack.Children.Add(new TextBlock { Text = title, FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 8, 2, 0), TextWrapping = TextWrapping.Wrap });
+        stack.Children.Add(new TextBlock { Text = sub, FontSize = 12, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(2, 2, 2, 0), TextWrapping = TextWrapping.Wrap });
+        var tile = new Border
+        {
+            Child = stack, Background = (Brush)FindResource("CardBg"), CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(10), Margin = new Thickness(8), BorderThickness = new Thickness(3),
+            BorderBrush = Brushes.Transparent, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Top
+        };
+        tile.MouseEnter += (_, _) => { if (tile.Tag is not true) tile.BorderBrush = new SolidColorBrush(Color.FromRgb(0x5A, 0x57, 0x53)); };
+        tile.MouseLeave += (_, _) => { if (tile.Tag is not true) tile.BorderBrush = Brushes.Transparent; };
+        tile.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            click();
+        };
+        if (check != null) SetTileChecked(tile, check.Value);
+        return tile;
+    }
+
+    private void SetTileChecked(Border tile, bool on)
+    {
+        tile.Tag = on;
+        tile.BorderBrush = on ? (Brush)FindResource("Accent") : Brushes.Transparent;
+        var picture = (Grid)((StackPanel)tile.Child).Children[0];
+        foreach (var child in picture.Children.OfType<Border>())
+            child.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateOnboardCount()
     {
-        int n = _onboardBoxes.Values.Count(b => b.IsChecked == true);
-        OnboardCount.Text = n == 0 ? "Noch nichts ausgewählt." : n == 1 ? "1 Eröffnung ausgewählt." : $"{n} Eröffnungen ausgewählt.";
+        int n = _onboardChosen.Count;
+        OnboardCount.Text = n == 0 ? "Noch nichts ausgewählt" : n == 1 ? "1 Eröffnung ausgewählt" : $"{n} Eröffnungen ausgewählt";
     }
 
     private void OnOnboardDone(object sender, RoutedEventArgs e)
     {
-        _progress.ChosenOpenings = _onboardBoxes.Where(b => b.Value.IsChecked == true).Select(b => b.Key).ToList();
+        _progress.ChosenOpenings = Openings.All.Where(o => _onboardChosen.Contains(o.Id)).Select(o => o.Id).ToList();
         SaveProgress();
         LeaveOnboarding();
         if (_progress.ChosenOpenings.Count > 0) TabOpenings.IsChecked = true;
@@ -114,13 +259,29 @@ public partial class MainWindow
 
     private void LeaveOnboarding()
     {
-        Board.Flipped = false;
-        Board.Show(Position.Start);
-        Board.LastMove = null;
+        OnboardOverlay.Visibility = Visibility.Collapsed;
+        OnboardContent.Content = null;
         OnBackToMenu(this, new RoutedEventArgs());
     }
 
     private void OnChooseOpenings(object sender, RoutedEventArgs e) => ShowOnboarding(first: false);
+
+    /// <summary>For <c>--screenshot</c>: white, black, a first move, pick:&lt;id&gt;, back, fwd.</summary>
+    private void WizardSnapshot(string what)
+    {
+        var step = _wizard[_wizardAt];
+        if (what == "white") GoWizard(new WizardStep(PieceColor.White, null));
+        else if (what == "black") GoWizard(new WizardStep(PieceColor.Black, null));
+        else if (what == "back") WizardBack();
+        else if (what == "fwd") WizardForward();
+        else if (what.StartsWith("pick:"))
+        {
+            string id = what[5..];
+            if (!_onboardChosen.Remove(id)) _onboardChosen.Add(id);
+            RenderWizard();
+        }
+        else GoWizard(step with { FirstMove = what });
+    }
 
     #endregion
 

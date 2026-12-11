@@ -27,10 +27,48 @@ public partial class App : Application
             args.Handled = true;
         };
         base.OnStartup(e);
+        bool snapshot = e.Args.Length >= 2 && e.Args[0] == "--screenshot";
+        if (!snapshot && !BecomeOnlyInstance())
+        {
+            Shutdown();
+            return;
+        }
         var window = new MainWindow();
         MainWindow = window;
-        if (e.Args.Length >= 2 && e.Args[0] == "--screenshot") Snapshot(window, e.Args[1], e.Args.Skip(2).ToArray());
+        if (snapshot) Snapshot(window, e.Args[1], e.Args.Skip(2).ToArray());
         else window.Show();
+    }
+
+    private static Mutex? _instance;
+
+    /// <summary>
+    /// Only one Schachtrainer at a time (two would overwrite each other's progress). A second start wakes the first,
+    /// which comes to the front, and then quits.
+    /// </summary>
+    private bool BecomeOnlyInstance()
+    {
+        _instance = new Mutex(true, @"Local\ChessTrainer.Instance", out bool first);
+        var wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ChessTrainer.Show");
+        if (!first)
+        {
+            wake.Set();
+            return false;
+        }
+        var thread = new Thread(() =>
+        {
+            while (wake.WaitOne())
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (MainWindow is not { } w) return;
+                    if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+                    w.Show();
+                    w.Activate();
+                    w.Topmost = true;
+                    w.Topmost = false;
+                });
+        }) { IsBackground = true };
+        thread.Start();
+        return true;
     }
 
     /// <summary>

@@ -44,6 +44,7 @@ public partial class MainWindow
         NoOpeningsText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         OpeningList.Visibility = rows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         PracticeOpeningButton.IsEnabled = rows.Count > 0;
+        MixRecordText.Text = _progress.MixedBestStreak == 0 ? "Noch kein Rekord" : $"Rekord: {_progress.MixedBestStreak} fehlerfrei in Folge";
     }
 
     #region Choice: colour → first move → pictures → pencil page
@@ -216,7 +217,7 @@ public partial class MainWindow
         {
             bool on = _onboardChosen.Contains(opening.Id);
             chosen.Content = on ? "✓ Diese Eröffnung ist ausgewählt" : "Diese Eröffnung auswählen";
-            chosen.Style = on ? (Style)FindResource("Primary") : null;
+            chosen.Style = on ? (Style)FindResource("Primary") : (Style)FindResource("Secondary");
         }
         chosen.Click += (_, _) =>
         {
@@ -539,23 +540,38 @@ public partial class MainWindow
         StartOpeningQueue(next);
     }
 
-    private async void StartOpening(Opening opening, OpeningLine line)
+    private void StartOpening(Opening opening, OpeningLine line) => StartOpeningSession(new OpeningSession(opening, line));
+
+    private async void StartOpeningSession(OpeningSession session)
     {
         _generation++;
         _session = null;
-        var session = _opening = new OpeningSession(opening, line);
+        _opening = session;
+        var opening = session.Opening;
+        var line = session.Variation;
         ShowPanel(OpeningPanel);
-        Board.Flipped = opening.Side == PieceColor.Black;
+        Board.Flipped = session.Side == PieceColor.Black;
         Board.Arrow = null;
         Board.HintSquare = null;
         Board.WrongSquare = null;
         Board.LastMove = null;
         Board.Show(Position.Start);
-        BoardCaption.Text = $"{opening.Name} – du spielst {Notation.ColorName(opening.Side)}";
-        OpeningTitle.Text = opening.Name;
-        OpeningSubtitle.Text = $"Variante: {line.Name}" + (_queueOpening == opening ? $" · {QueuePosition()}" : "") +
-                               $"\nDu spielst {Notation.ColorName(opening.Side)}, der Gegner antwortet nach der Theorie.";
-        OpeningDescriptionText.Text = opening.Description;
+        if (_mixed is { } mixed)
+        {
+            BoardCaption.Text = $"Gegen alle Eröffnungen – du spielst {Notation.ColorName(session.Side)}";
+            OpeningTitle.Text = "Gegen alle Eröffnungen";
+            OpeningSubtitle.Text = $"Runde {mixed.Round} · {mixed.Streak} fehlerfrei in Folge (Rekord {_progress.MixedBestStreak})" +
+                                   $"\nDu spielst {Notation.ColorName(session.Side)}. Welche Eröffnung kommt wohl?";
+            OpeningDescriptionText.Text = "";
+        }
+        else
+        {
+            BoardCaption.Text = $"{opening.Name} – du spielst {Notation.ColorName(opening.Side)}";
+            OpeningTitle.Text = opening.Name;
+            OpeningSubtitle.Text = $"Variante: {line.Name}" + (_queueOpening == opening ? $" · {QueuePosition()}" : "") +
+                                   $"\nDu spielst {Notation.ColorName(opening.Side)}, der Gegner antwortet nach der Theorie.";
+            OpeningDescriptionText.Text = opening.Description;
+        }
         UpdateOpeningView();
         await OpponentOpeningMoveAsync(session);
     }
@@ -591,8 +607,9 @@ public partial class MainWindow
                 Board.Show(session.Position);
                 Board.WrongSquare = move.To;
                 Board.Arrow = session.ExpectedMove;
-                string right = Notation.German(San.ToSan(before, session.ExpectedMove!.Value));
-                SetOpeningStatus("Nicht der Theoriezug", $"In dieser Variante spielt man hier {right} (Pfeil). Spiel den Zug nach.", "Bad");
+                var theory = session.TheoryMoves.Select(m => Notation.German(San.ToSan(before, m))).ToList();
+                string right = theory[0] + (theory.Count > 1 ? $" (auch Theorie: {string.Join(", ", theory.Skip(1))})" : "");
+                SetOpeningStatus("Nicht der Theoriezug", $"Hier spielt man {right}. Spiel den Zug mit dem Pfeil nach.", "Bad");
                 return;
         }
         Board.WrongSquare = null;
@@ -626,6 +643,19 @@ public partial class MainWindow
             : session.Clean
                 ? left == 1 ? "Noch ein fehlerfreier Durchgang bis „gelernt“." : $"Noch {left} fehlerfreie Durchgänge bis „gelernt“."
                 : "Mit Fehlern oder Tipps zählt der Durchgang nicht. Versuch es gleich nochmal.";
+        if (_mixed is { } mixed)
+        {
+            mixed.Streak = session.Clean ? mixed.Streak + 1 : 0;
+            bool record = mixed.Streak > _progress.MixedBestStreak;
+            if (record)
+            {
+                _progress.MixedBestStreak = mixed.Streak;
+                SaveProgress();
+            }
+            detail = $"Das war: {opening.Name} – {line.Name}." +
+                     (session.Clean ? $" {mixed.Streak} fehlerfrei in Folge{(record ? " – neuer Rekord!" : ".")}" : " Die Serie beginnt von vorn.");
+            OpeningDescriptionText.Text = opening.Description;
+        }
         SetOpeningStatus(session.Clean ? "Fehlerfrei!" : "Durch – mit Fehlern oder Tipps", detail, session.Clean ? "Accent" : null);
         UpdateOpeningView(updateStatus: false);
     }
@@ -639,6 +669,7 @@ public partial class MainWindow
         Board.Interactive = yourTurn ? session.Opening.Side : null;
         OpeningHintButton.IsEnabled = yourTurn;
         OpeningNextButton.Content = session.Finished ? "Weiter" : "Überspringen";
+        OpeningNextButton.Style = session.Finished ? (Style)FindResource("Primary") : (Style)FindResource("Secondary");
         if (!updateStatus) return;
         if (yourTurn) SetOpeningStatus("Dein Zug", $"Zug {session.Played / 2 + 1} – welcher Zug gehört hierher?", null);
         else if (!session.Finished) SetOpeningStatus("Gegner zieht …", "", null);
@@ -660,13 +691,63 @@ public partial class MainWindow
 
     private void OnRetryOpening(object sender, RoutedEventArgs e)
     {
-        if (_opening != null) StartOpening(_opening.Opening, _opening.Variation);
+        if (_opening != null) StartOpeningSession(new OpeningSession(_opening.Opening, _opening.Variation));
     }
 
     private void OnNextOpening(object sender, RoutedEventArgs e)
     {
-        if (_queueOpening != null) AdvanceOpeningQueue();
+        if (_mixed != null) StartMixedRound();
+        else if (_queueOpening != null) AdvanceOpeningQueue();
         else OnBackToMenu(sender, e);
+    }
+
+    #endregion
+
+    #region Against all openings
+
+    /// <summary>The "against all openings" mode: which colour (null: random each round), whose variations, the round and streak.</summary>
+    private sealed class MixedState(PieceColor? color, bool mine)
+    {
+        public PieceColor? Color { get; } = color;
+        public bool Mine { get; } = mine;
+        public int Round { get; set; }
+        public int Streak { get; set; }
+    }
+
+    private MixedState? _mixed;
+    private readonly Random _mixedRandom = new();
+
+    private void OnStartMixed(object sender, RoutedEventArgs e)
+    {
+        PieceColor? color = MixWhite.IsChecked == true ? PieceColor.White : MixBlack.IsChecked == true ? PieceColor.Black : null;
+        bool mine = MixMineBox.IsChecked == true;
+        if (mine && !MixedPool(PieceColor.White, true).Any() && !MixedPool(PieceColor.Black, true).Any())
+        {
+            MessageBox.Show("Du hast noch keine Eröffnungen ausgewählt – nimm „Nur meine“ weg oder wähle welche aus.", "Schachtrainer");
+            return;
+        }
+        _queueOpening = null;
+        _mixed = new MixedState(color, mine);
+        StartMixedRound();
+    }
+
+    /// <summary>All variations of one side; with <paramref name="mine"/> only the switched-on ones of the chosen openings.</summary>
+    private IEnumerable<OpeningChoice> MixedPool(PieceColor side, bool mine) =>
+        (mine ? ChosenOpenings : Openings.All).Where(o => o.Side == side)
+            .SelectMany(o => (mine ? _progress.EnabledLines(o) : o.Lines).Select(l => new OpeningChoice(o, l)));
+
+    private void StartMixedRound()
+    {
+        if (_mixed is not { } mixed) return;
+        var color = mixed.Color ?? (_mixedRandom.Next(2) == 0 ? PieceColor.White : PieceColor.Black);
+        var pool = MixedPool(color, mixed.Mine).ToList();
+        if (pool.Count == 0)
+        {
+            color = color.Other(); // "Nur meine" with openings for one colour only
+            pool = MixedPool(color, mixed.Mine).ToList();
+        }
+        mixed.Round++;
+        StartOpeningSession(new OpeningSession(pool, color, _mixedRandom));
     }
 
     #endregion

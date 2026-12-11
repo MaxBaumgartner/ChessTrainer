@@ -74,43 +74,60 @@ public static class Openings
 
 public enum OpeningVerdict { Correct, Finished, Wrong, NotYourTurn, Illegal }
 
+/// <summary>A variation together with its opening.</summary>
+public sealed record OpeningChoice(Opening Opening, OpeningLine Line);
+
 /// <summary>
 /// One run through an opening: the app plays the other side's moves, the learner must find theirs. A wrong move is not
 /// played; the learner is shown the right one and tries again, but the run is no longer clean.
+/// With several variations ("against all openings") the app follows a randomly picked target; a learner move that
+/// belongs to another variation that fits the moves so far is right too, and that variation becomes the target.
 /// </summary>
 public sealed class OpeningSession
 {
-    private readonly IReadOnlyList<Move> _line;
-    private int _next;
+    private readonly Random _random;
+    private List<OpeningChoice> _candidates;
 
-    public Opening Opening { get; }
-    public OpeningLine Variation { get; }
+    public OpeningChoice Target { get; private set; }
+    public Opening Opening => Target.Opening;
+    public OpeningLine Variation => Target.Line;
+    public PieceColor Side { get; }
     public Position Position { get; private set; } = Position.Start;
     public Move? LastMove { get; private set; }
     public List<string> PlayedSan { get; } = [];
     public int Mistakes { get; private set; }
     public int Hints { get; private set; }
-    public bool Finished => _next >= _line.Count;
+    public int Played { get; private set; }
+    public int Count => Target.Line.Line.Count;
+    public bool Finished => Played >= Count;
     public bool Clean => Mistakes == 0 && Hints == 0;
-    public int Count => _line.Count;
-    public int Played => _next;
 
-    public OpeningSession(Opening opening, OpeningLine variation)
+    public OpeningSession(Opening opening, OpeningLine variation) : this([new OpeningChoice(opening, variation)], opening.Side, new Random()) { }
+
+    public OpeningSession(IEnumerable<OpeningChoice> pool, PieceColor side, Random random)
     {
-        Opening = opening;
-        Variation = variation;
-        _line = variation.Line;
+        _random = random;
+        Side = side;
+        _candidates = pool.Where(c => c.Opening.Side == side).ToList();
+        if (_candidates.Count == 0) throw new ArgumentException("No variation for this side.", nameof(pool));
+        Target = _candidates[random.Next(_candidates.Count)];
     }
 
-    public bool IsLearnersTurn => !Finished && Position.SideToMove == Opening.Side;
+    public bool IsLearnersTurn => !Finished && Position.SideToMove == Side;
 
-    public Move? ExpectedMove => Finished ? null : _line[_next];
+    public Move? ExpectedMove => Finished ? null : Target.Line.Line[Played];
+
+    /// <summary>Every theory move here (of all variations that still fit), the expected one first.</summary>
+    public IReadOnlyList<Move> TheoryMoves => Finished ? [] :
+        new[] { Target.Line.Line[Played] }
+            .Concat(_candidates.Where(c => c.Line.Line.Count > Played).Select(c => c.Line.Line[Played]))
+            .Distinct().ToList();
 
     /// <summary>Plays the other side's move if it is their turn; returns it, or null.</summary>
     public Move? PlayOpponent()
     {
         if (Finished || IsLearnersTurn) return null;
-        var move = _line[_next];
+        var move = Target.Line.Line[Played];
         Play(move);
         return move;
     }
@@ -119,10 +136,15 @@ public sealed class OpeningSession
     {
         if (!IsLearnersTurn) return OpeningVerdict.NotYourTurn;
         if (!Position.IsLegal(move)) return OpeningVerdict.Illegal;
-        if (move != _line[_next])
+        if (move != Target.Line.Line[Played])
         {
-            Mistakes++;
-            return OpeningVerdict.Wrong;
+            var others = _candidates.Where(c => c.Line.Line.Count > Played && c.Line.Line[Played] == move).ToList();
+            if (others.Count == 0)
+            {
+                Mistakes++;
+                return OpeningVerdict.Wrong;
+            }
+            Target = others[_random.Next(others.Count)];
         }
         Play(move);
         return Finished ? OpeningVerdict.Finished : OpeningVerdict.Correct;
@@ -133,7 +155,7 @@ public sealed class OpeningSession
     {
         if (!IsLearnersTurn) return null;
         Hints++;
-        return _line[_next];
+        return Target.Line.Line[Played];
     }
 
     private void Play(Move move)
@@ -141,6 +163,8 @@ public sealed class OpeningSession
         PlayedSan.Add(San.ToSan(Position, move));
         Position = Position.Play(move);
         LastMove = move;
-        _next++;
+        int ply = Played;
+        _candidates = _candidates.Where(c => c.Line.Line.Count > ply && c.Line.Line[ply] == move).ToList();
+        Played++;
     }
 }

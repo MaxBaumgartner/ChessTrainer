@@ -93,3 +93,54 @@ public class OpeningTests
         Assert.False(progress.OpeningRuns.ContainsKey("slawisch"));
     }
 }
+
+public class MixedOpeningTests
+{
+    private static List<OpeningChoice> Pool(PieceColor side) =>
+        Openings.All.Where(o => o.Side == side).SelectMany(o => o.Lines.Select(l => new OpeningChoice(o, l))).ToList();
+
+    [Fact]
+    public void AnyFittingTheoryMoveIsRightAndBecomesTheTarget()
+    {
+        // As White the first moves decide the opening: 1.d4 is right even when the target starts 1.e4.
+        for (int seed = 0; seed < 20; seed++)
+        {
+            var session = new OpeningSession(Pool(PieceColor.White), PieceColor.White, new Random(seed));
+            var d4 = San.Parse(Position.Start, "d4");
+            Assert.Contains(d4, session.TheoryMoves);
+            Assert.Equal(OpeningVerdict.Correct, session.TryMove(d4));
+            Assert.Equal("d4", session.Opening.FirstMove);
+        }
+    }
+
+    [Fact]
+    public void ARoundAsBlackEndsWithTheTargetVariation()
+    {
+        var random = new Random(7);
+        for (int round = 0; round < 30; round++)
+        {
+            var session = new OpeningSession(Pool(PieceColor.Black), PieceColor.Black, random);
+            while (!session.Finished)
+            {
+                if (session.IsLearnersTurn)
+                {
+                    // Pick any theory move, not always the expected one.
+                    var moves = session.TheoryMoves;
+                    Assert.NotEqual(OpeningVerdict.Wrong, session.TryMove(moves[random.Next(moves.Count)]));
+                }
+                else Assert.NotNull(session.PlayOpponent());
+            }
+            Assert.True(session.Clean);
+            Assert.Equal(session.Variation.Line.Count, session.PlayedSan.Count);
+            Assert.Equal(session.Variation.End.ToFen(), session.Position.ToFen());
+        }
+    }
+
+    [Fact]
+    public void AMoveOutsideTheoryIsWrong()
+    {
+        var session = new OpeningSession(Pool(PieceColor.White), PieceColor.White, new Random(1));
+        Assert.Equal(OpeningVerdict.Wrong, session.TryMove(San.Parse(Position.Start, "h4")));
+        Assert.Equal(0, session.Played);
+    }
+}

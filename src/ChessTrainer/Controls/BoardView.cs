@@ -27,6 +27,21 @@ public sealed class BoardView : FrameworkElement
     private int _dragFrom = -1;
     private Point _dragPoint;
     private bool _dragging;
+    // A second click on the selected piece (without dragging) puts it down again.
+    private bool _deselectOnUp;
+    // Right mouse: arrows (drag) and marked squares (click), cleared by a left click or a new position.
+    private readonly List<(int From, int To)> _userArrows = [];
+    private readonly HashSet<int> _marks = [];
+    private int _rightFrom = -1;
+    private Point _rightPoint;
+    private static readonly Brush UserArrowBrush = Freeze(new SolidColorBrush(Color.FromArgb(0xB4, 0xFF, 0xD2, 0x1F)));
+    private static readonly Brush MarkTint = Freeze(new SolidColorBrush(Color.FromArgb(0xA0, 0xE0, 0x3C, 0x31)));
+
+    private static Brush Freeze(Brush brush)
+    {
+        brush.Freeze();
+        return brush;
+    }
 
     // A move slides for a moment: the piece is drawn between its squares, the rest already where it ends.
     private Move? _anim;
@@ -87,6 +102,8 @@ public sealed class BoardView : FrameworkElement
         }
         _position = position;
         _selected = -1;
+        _userArrows.Clear();
+        _marks.Clear();
         _dragging = false;
         _dragFrom = -1;
         InvalidateVisual();
@@ -150,6 +167,7 @@ public sealed class BoardView : FrameworkElement
             if (sq == HintSquare) dc.DrawRectangle(HintTint, null, rect);
             if (sq == WrongSquare) dc.DrawRectangle(WrongTint, null, rect);
             if (sq == GoodSquare) dc.DrawRectangle(GoodTint, null, rect);
+            if (_marks.Contains(sq)) dc.DrawRectangle(MarkTint, null, rect);
             if (sq == checkedKing)
                 dc.DrawEllipse(new RadialGradientBrush(Color.FromArgb(0xE0, 0xFF, 0x30, 0x30), Colors.Transparent),
                     null, new Point(rect.X + s / 2, rect.Y + s / 2), s * 0.55, s * 0.55);
@@ -182,6 +200,9 @@ public sealed class BoardView : FrameworkElement
             DrawPiece(dc, _animPiece, new Rect(from.X + (to.X - from.X) * t, from.Y + (to.Y - from.Y) * t, s, s));
         }
         if (Arrow is { } arrow) DrawArrow(dc, arrow, s);
+        foreach (var (from, to) in _userArrows) DrawArrow(dc, new Move(from, to), s, UserArrowBrush);
+        if (_rightFrom >= 0 && SquareAt(_rightPoint) is int over && over >= 0 && over != _rightFrom)
+            DrawArrow(dc, new Move(_rightFrom, over), s, UserArrowBrush);
         if (_dragging && _dragFrom >= 0)
             DrawPiece(dc, _position[_dragFrom], new Rect(_dragPoint.X - s / 2, _dragPoint.Y - s / 2, s, s));
     }
@@ -208,7 +229,7 @@ public sealed class BoardView : FrameworkElement
 
     private void DrawPiece(DrawingContext dc, Piece piece, Rect rect) => Pieces.Draw(dc, piece, rect);
 
-    private void DrawArrow(DrawingContext dc, Move move, double s)
+    private void DrawArrow(DrawingContext dc, Move move, double s, Brush? brush = null)
     {
         var from = SquareRect(move.From);
         var to = SquareRect(move.To);
@@ -229,7 +250,7 @@ public sealed class BoardView : FrameworkElement
         figure.Segments.Add(new LineSegment(baseOfHead - normal * head * 0.55, true));
         figure.Segments.Add(new LineSegment(baseOfHead - normal * width / 2, true));
         figure.Segments.Add(new LineSegment(start - normal * width / 2, true));
-        dc.DrawGeometry(new SolidColorBrush(Color.FromArgb(0xC0, 0xF0, 0x9A, 0x22)), null, new PathGeometry([figure]));
+        dc.DrawGeometry(brush ?? new SolidColorBrush(Color.FromArgb(0xC0, 0xF0, 0x9A, 0x22)), null, new PathGeometry([figure]));
     }
 
     #endregion
@@ -240,6 +261,12 @@ public sealed class BoardView : FrameworkElement
     {
         base.OnMouseLeftButtonDown(e);
         Focus();
+        if (_userArrows.Count > 0 || _marks.Count > 0)
+        {
+            _userArrows.Clear();
+            _marks.Clear();
+            InvalidateVisual();
+        }
         if (PickSquares)
         {
             int picked = SquareAt(e.GetPosition(this));
@@ -253,6 +280,7 @@ public sealed class BoardView : FrameworkElement
         if (_selected >= 0 && sq != _selected && TryOffer(_selected, sq)) return;
         if (!piece.IsNone && piece.Color == side && _position.SideToMove == side)
         {
+            _deselectOnUp = sq == _selected;
             _selected = sq;
             _dragFrom = sq;
             _dragPoint = e.GetPosition(this);
@@ -286,6 +314,50 @@ public sealed class BoardView : FrameworkElement
             int to = SquareAt(e.GetPosition(this));
             if (to >= 0 && to != from && TryOffer(from, to)) return;
         }
+        else if (from >= 0 && _deselectOnUp) _selected = -1;
+        _deselectOnUp = false;
+        InvalidateVisual();
+    }
+
+    protected override void OnMouseRightButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseRightButtonDown(e);
+        if (PickSquares || HidePieces) return;
+        _rightPoint = e.GetPosition(this);
+        _rightFrom = SquareAt(_rightPoint);
+        if (_rightFrom >= 0) CaptureMouse();
+        e.Handled = true;
+    }
+
+    protected override void OnPreviewMouseMove(MouseEventArgs e)
+    {
+        base.OnPreviewMouseMove(e);
+        if (_rightFrom < 0 || e.RightButton != MouseButtonState.Pressed) return;
+        int before = SquareAt(_rightPoint);
+        _rightPoint = e.GetPosition(this);
+        if (SquareAt(_rightPoint) != before) InvalidateVisual();
+    }
+
+    protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseRightButtonUp(e);
+        int from = _rightFrom;
+        _rightFrom = -1;
+        if (from < 0) return;
+        ReleaseMouseCapture();
+        int to = SquareAt(e.GetPosition(this));
+        if (to >= 0) ToggleAnnotation(from, to);
+        e.Handled = true;
+    }
+
+    /// <summary>Same square: marks it red (or unmarks it); two squares: a yellow arrow (or removes it).</summary>
+    public void ToggleAnnotation(int from, int to)
+    {
+        if (to == from)
+        {
+            if (!_marks.Remove(to)) _marks.Add(to);
+        }
+        else if (!_userArrows.Remove((from, to))) _userArrows.Add((from, to));
         InvalidateVisual();
     }
 

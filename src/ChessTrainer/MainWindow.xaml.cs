@@ -44,6 +44,7 @@ public partial class MainWindow : Window
         SoundBox.IsChecked = _progress.Sound;
         MinRatingBox.Text = _progress.MinRating.ToString();
         MaxRatingBox.Text = _progress.MaxRating.ToString();
+        AutoRangeBox.IsChecked = _progress.AutoRange;
         ApplyLook();
         Board.MoveRequested += OnBoardMove;
         Board.SquareClicked += OnBoardSquare;
@@ -149,6 +150,13 @@ public partial class MainWindow : Window
             OnBackToMenu(this, new RoutedEventArgs());
         }
         else if (action.StartsWith("opening:")) StartOpeningQueue(Openings.All.First(o => o.Id == action[8..]));
+        else if (action.StartsWith("mixed:"))
+        {
+            (action[6..] == "white" ? MixWhite : MixBlack).IsChecked = true;
+            OnStartMixed(this, new RoutedEventArgs());
+        }
+        else if (action == "theory" && _opening is { IsLearnersTurn: true } ts) OpeningMove(ts.TheoryMoves[^1]);
+        else if (action.StartsWith("annotate:")) Board.ToggleAnnotation(Square.Parse(action[9..11]), Square.Parse(action[^2..]));
         else if (action == "next") OnNext(this, new RoutedEventArgs());
         else if (action == "openinghint") OnOpeningHint(this, new RoutedEventArgs());
         else if (action.StartsWith("move:") && _opening is { } os) OpeningMove(San.Parse(os.Position, action[5..]));
@@ -206,6 +214,7 @@ public partial class MainWindow : Window
     private void RefreshMenu()
     {
         PuzzleRatingText.Text = _progress.PuzzleRating.ToString();
+        ShowRange();
         TrapRatingText.Text = _progress.TrapRating.ToString();
         int due = _progress.DueMistakes(DateTime.UtcNow).Count();
         RepeatButton.Content = due == 0 ? "Keine Fehler fällig" : $"Fehler wiederholen ({due} fällig)";
@@ -289,6 +298,7 @@ public partial class MainWindow : Window
         _game = null;
         _opening = null;
         _queueOpening = null;
+        _mixed = null;
         _dailyPuzzleShown = null;
         _showingWhy = false;
         StopRush();
@@ -320,6 +330,29 @@ public partial class MainWindow : Window
 
     private void OnThemeClicked(object sender, RoutedEventArgs e) =>
         AllThemesBox.IsChecked = _themeRows.All(r => r.IsChecked);
+
+    private void OnAutoRange(object sender, RoutedEventArgs e)
+    {
+        _progress.AutoRange = AutoRangeBox.IsChecked == true;
+        if (!_progress.AutoRange)
+        {
+            MinRatingBox.Text = _progress.MinRating.ToString();
+            MaxRatingBox.Text = _progress.MaxRating.ToString();
+        }
+        ShowRange();
+        SaveProgress();
+    }
+
+    /// <summary>With the automatic range on, the boxes show it and cannot be edited.</summary>
+    private void ShowRange()
+    {
+        bool auto = _progress.AutoRange;
+        MinRatingBox.IsEnabled = MaxRatingBox.IsEnabled = RangeAroundMeButton.IsEnabled = !auto;
+        if (!auto) return;
+        var (min, max) = Progress.AutoBand(_progress.PuzzleRating);
+        MinRatingBox.Text = min.ToString();
+        MaxRatingBox.Text = max.ToString();
+    }
 
     private void OnRangeAroundMe(object sender, RoutedEventArgs e)
     {

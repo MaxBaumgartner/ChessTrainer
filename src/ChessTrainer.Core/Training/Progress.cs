@@ -65,6 +65,8 @@ public sealed class Progress
     /// <summary>Clean runs per variation ("opening/line"), no mistake and no hint.</summary>
     public Dictionary<string, int> OpeningRuns { get; set; } = new(StringComparer.Ordinal);
     public int OpeningsPracticed { get; set; }
+    /// <summary>"Against all openings": most clean rounds in a row.</summary>
+    public int MixedBestStreak { get; set; }
     /// <summary>Variations and traps switched off with the pencil ("line:opening/line", "trap:opening/trap"); all are on by default.</summary>
     public HashSet<string> DisabledOpeningParts { get; set; } = new(StringComparer.Ordinal);
 
@@ -118,6 +120,12 @@ public sealed class Progress
     public bool ShowCoordinates { get; set; } = true;
     public bool ShowLegalMoves { get; set; } = true;
     public int MinRating { get; set; } = 1000;
+    /// <summary>Puzzles from the own rating up to <see cref="AutoAbove"/> above it, following the rating (default).</summary>
+    public bool AutoRange { get; set; } = true;
+    public const int AutoAbove = 250;
+
+    /// <summary>The automatic range for a rating: from the rating to a bit above, so puzzles are a little hard.</summary>
+    public static (int Min, int Max) AutoBand(int rating) => (Math.Max(400, rating), Math.Max(400, rating) + AutoAbove);
     public int MaxRating { get; set; } = 1600;
     /// <summary>Themes chosen for training; empty means all.</summary>
     public HashSet<string> SelectedThemes { get; set; } = new(StringComparer.Ordinal);

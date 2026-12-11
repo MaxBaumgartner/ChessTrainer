@@ -30,7 +30,10 @@ public partial class MainWindow
 
     private void OnStartTactics(object sender, RoutedEventArgs e)
     {
-        if (_db is not { } db || !ReadRange(out int min, out int max)) return;
+        if (_db is not { } db) return;
+        int min, max;
+        if (_progress.AutoRange) (min, max) = Progress.AutoBand(_progress.PuzzleRating);
+        else if (!ReadRange(out min, out max)) return;
         var chosen = _themeRows.Where(r => r.IsChecked).Select(r => r.Key).ToList();
         if (chosen.Count == 0)
         {
@@ -39,13 +42,19 @@ public partial class MainWindow
         }
         bool all = chosen.Count == _themeRows.Count;
         _progress.SelectedThemes = all ? [] : chosen.ToHashSet(StringComparer.Ordinal);
-        _progress.MinRating = min;
-        _progress.MaxRating = max;
+        if (!_progress.AutoRange)
+        {
+            _progress.MinRating = min;
+            _progress.MaxRating = max;
+        }
         SaveProgress();
         var mask = all ? default : db.Mask(chosen);
         Puzzle? Next()
         {
-            var puzzle = db.Random(min, max, mask, _recentSet);
+            // Automatic: the range follows the rating after every puzzle; widened when it is empty.
+            if (_progress.AutoRange) (min, max) = Progress.AutoBand(_progress.PuzzleRating);
+            var puzzle = db.Random(min, max, mask, _recentSet)
+                         ?? (_progress.AutoRange ? db.Random(min - 300, max + 300, mask, _recentSet) : null);
             if (puzzle != null) Remember(puzzle.Id);
             return puzzle;
         }
@@ -166,10 +175,16 @@ public partial class MainWindow
         else
         {
             TrainTitle.Text = practiceOnly ? "Taktik-Rätsel (Übung)" : "Taktik-Rätsel";
-            TrainSubtitle.Text = "Wertung und Themen siehst du nach dem Lösen.";
+            TrainSubtitle.Text = "Die Themen siehst du nach dem Lösen.";
         }
         SetStatus("Schau dir die Stellung an …", "", null);
         TrapDescriptionText.Visibility = Visibility.Collapsed;
+        bool isTrap = puzzle.Source != PuzzleSource.Lichess;
+        PuzzleEloText.Text = puzzle.Rating.ToString();
+        MyEloLabel.Text = isTrap ? "Deine Fallen-Wertung" : "Deine Taktik-Wertung";
+        MyEloText.Text = (isTrap ? _progress.TrapRating : _progress.PuzzleRating).ToString();
+        MyEloChange.Text = practiceOnly ? "Übung" : "";
+        MyEloChange.Foreground = (Brush)FindResource("Muted");
         NextButton.Content = nextLabel;
         UpdateButtons();
 
@@ -366,6 +381,9 @@ public partial class MainWindow
         int before = trap ? _progress.TrapRating : _progress.PuzzleRating;
         int change = _progress.Record(session.Puzzle, session.Score, DateTime.UtcNow);
         _ratingLine = $"{(trap ? "Fallen" : "Taktik")}-Wertung {before} → {before + change} ({(change >= 0 ? "+" : "")}{change})";
+        MyEloText.Text = (before + change).ToString();
+        MyEloChange.Text = (change >= 0 ? "+" : "") + change;
+        MyEloChange.Foreground = (Brush)FindResource(change >= 0 ? "Accent" : "Bad");
         SaveProgress();
         CheckAchievements();
     }
@@ -428,6 +446,8 @@ public partial class MainWindow
         HintButton.Content = _hintStep == 0 ? "Tipp: Figur" : "Tipp: Zug";
         SolutionButton.IsEnabled = turn;
         RetryButton.IsEnabled = session != null && (session.Finished || session.Failed);
+        // Green only once the puzzle is over (solved, or the solution was shown).
+        NextButton.Style = session is { Finished: true } ? (Style)FindResource("Primary") : (Style)FindResource("Secondary");
     }
 
     /// <summary>Waits, then tells whether the same puzzle is still on.</summary>

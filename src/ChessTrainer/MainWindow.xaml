@@ -77,10 +77,12 @@
                                         <TextBox x:Name="MinRatingBox" Width="62" TextAlignment="Center"/>
                                         <TextBlock Text="–" Margin="6,0" VerticalAlignment="Center"/>
                                         <TextBox x:Name="MaxRatingBox" Width="62" TextAlignment="Center"/>
-                                        <Button Content="Um meine" Margin="8,0,0,0" Padding="10,5" Click="OnRangeAroundMe"
+                                        <Button x:Name="RangeAroundMeButton" Content="Um meine" Margin="8,0,0,0" Padding="10,5" Click="OnRangeAroundMe"
                                                 ToolTip="Setzt den Bereich auf deine Wertung ± 200"/>
                                     </StackPanel>
                                 </DockPanel>
+                                <CheckBox x:Name="AutoRangeBox" Content="Automatisch: ab deiner Wertung bis 250 darüber" Margin="0,0,0,10"
+                                          Click="OnAutoRange" ToolTip="Der Bereich wächst mit deiner Wertung mit, damit die Rätsel fordernd bleiben"/>
                                 <Button x:Name="StartTacticsButton" Content="Start" Style="{StaticResource Primary}" Click="OnStartTactics"/>
                                 <Button x:Name="RepeatButton" Content="Fehler wiederholen" Margin="0,8,0,0" Click="OnRepeatMistakes"/>
                             </StackPanel>
@@ -122,6 +124,24 @@
                         <!-- Openings -->
                         <DockPanel x:Name="OpeningsPage" Visibility="Collapsed">
                             <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="Gegen alle Eröffnungen" FontSize="16" FontWeight="SemiBold"/>
+                                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,2,0,8"
+                                                   Text="Der Gegner spielt zufällig irgendeine Eröffnung, du antwortest mit Theorie. Welche es war, siehst du am Ende."/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <RadioButton x:Name="MixWhite" GroupName="Mix" Style="{StaticResource Chip}" Content="Weiß"/>
+                                            <RadioButton x:Name="MixBlack" GroupName="Mix" Style="{StaticResource Chip}" Content="Schwarz"/>
+                                            <RadioButton x:Name="MixRandom" GroupName="Mix" Style="{StaticResource Chip}" Content="Zufall" IsChecked="True"/>
+                                            <CheckBox x:Name="MixMineBox" Content="Nur meine" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                      ToolTip="Nur die Varianten deiner ausgewählten Eröffnungen"/>
+                                        </StackPanel>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Start" Style="{StaticResource Primary}" Padding="22,6" Click="OnStartMixed"/>
+                                            <TextBlock x:Name="MixRecordText" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
                                 <Button x:Name="PracticeOpeningButton" Content="Eröffnung üben" Style="{StaticResource Primary}" Click="OnPracticeOpening"/>
                                 <Button Content="Eröffnungen auswählen" Margin="0,8,0,0" Click="OnChooseOpenings"/>
                             </StackPanel>
@@ -318,6 +338,23 @@
                     <StackPanel DockPanel.Dock="Top">
                         <TextBlock x:Name="TrainTitle" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <TextBlock x:Name="TrainSubtitle" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <UniformGrid x:Name="RatingBar" Columns="2" Margin="0,12,0,0">
+                            <Border Style="{StaticResource Card}" Margin="0,0,4,0">
+                                <StackPanel>
+                                    <TextBlock Text="Wertung des Rätsels" Foreground="{StaticResource Muted}" FontSize="12"/>
+                                    <TextBlock x:Name="PuzzleEloText" FontSize="22" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="4,0,0,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="MyEloLabel" Text="Deine Wertung" Foreground="{StaticResource Muted}" FontSize="12"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="MyEloText" FontSize="22" FontWeight="Bold"/>
+                                        <TextBlock x:Name="MyEloChange" FontSize="15" FontWeight="SemiBold" Margin="8,0,0,3" VerticalAlignment="Bottom"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
                         <UniformGrid x:Name="RushBar" Columns="3" Margin="0,14,0,0" Visibility="Collapsed">
                             <StackPanel>
                                 <TextBlock Text="Zeit" Foreground="{StaticResource Muted}" FontSize="12"/>
@@ -348,7 +385,7 @@
                         </UniformGrid>
                         <TextBlock x:Name="DeductionText" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="2,6,0,12"
                                    Text="Abzüge: Mit dem ersten Tipp (Figur) zählt das Rätsel nur halb, mit dem zweiten (Zug) ein Viertel. Die Lösung zählt wie ein Fehler."/>
-                        <Button x:Name="NextButton" Content="Nächstes Rätsel" Style="{StaticResource Primary}" Click="OnNext"/>
+                        <Button x:Name="NextButton" Content="Nächstes Rätsel" Click="OnNext"/>
                         <UniformGrid Columns="2" Margin="0,8,0,0">
                             <Button x:Name="RetryButton" Content="Nochmal" Margin="0,0,4,0" Click="OnRetry"
                                     ToolTip="Von vorne üben – zählt nicht mehr für die Wertung"/>
@@ -409,7 +446,7 @@
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
                         <Button x:Name="OpeningHintButton" Content="Tipp: nächsten Zug zeigen" Click="OnOpeningHint"/>
-                        <Button x:Name="OpeningNextButton" Content="Weiter" Style="{StaticResource Primary}" Margin="0,8,0,0" Click="OnNextOpening"/>
+                        <Button x:Name="OpeningNextButton" Content="Weiter" Margin="0,8,0,0" Click="OnNextOpening"/>
                         <UniformGrid Columns="2" Margin="0,8,0,0">
                             <Button Content="Nochmal" Margin="0,0,4,0" Click="OnRetryOpening"/>
                             <Button Content="Zum Menü" Margin="4,0,0,0" Click="OnBackToMenu"/>

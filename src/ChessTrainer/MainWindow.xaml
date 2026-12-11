@@ -387,7 +387,7 @@
                         </UniformGrid>
                         <TextBlock x:Name="DeductionText" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="2,6,0,12"
                                    Text="Abzüge: Mit dem ersten Tipp (Figur) zählt das Rätsel nur halb, mit dem zweiten (Zug) ein Viertel. Die Lösung zählt wie ein Fehler."/>
-                        <Button x:Name="NextButton" Content="Nächstes Rätsel" Click="OnNext"/>
+                        <Button x:Name="NextButton" Content="Nächstes Rätsel" Click="OnNext" ToolTipService.ShowOnDisabled="True"/>
                         <UniformGrid Columns="2" Margin="0,8,0,0">
                             <Button x:Name="RetryButton" Content="Nochmal" Margin="0,0,4,0" Click="OnRetry"
                                     ToolTip="Von vorne üben – zählt nicht mehr für die Wertung"/>

@@ -455,7 +455,11 @@ public partial class MainWindow
         SolutionButton.IsEnabled = turn;
         RetryButton.IsEnabled = session != null && (session.Finished || session.Failed);
         // Green only once the puzzle is over (solved, or the solution was shown).
-        NextButton.Style = session is { Finished: true } ? (Style)FindResource("Primary") : (Style)FindResource("Secondary");
+        // No skipping: the next puzzle only once this one is solved or its solution was shown.
+        bool over = session is { Finished: true };
+        NextButton.Style = over ? (Style)FindResource("Primary") : (Style)FindResource("Secondary");
+        NextButton.IsEnabled = over;
+        NextButton.ToolTip = over ? null : "Erst lösen oder „Lösung zeigen“";
     }
 
     /// <summary>Waits, then tells whether the same puzzle is still on.</summary>

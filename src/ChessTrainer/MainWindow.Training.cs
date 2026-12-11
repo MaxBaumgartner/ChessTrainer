@@ -1,0 +1,378 @@
+using System.Windows;
+using System.Windows.Media;
+using ChessTrainer.Core.Chess;
+using ChessTrainer.Core.Training;
+
+namespace ChessTrainer;
+
+/// <summary>Solving: tactics from the database, traps, and mistakes coming back.</summary>
+public partial class MainWindow
+{
+    private PuzzleSession? _session;
+    /// <summary>Bumped whenever a puzzle starts or ends, so delayed steps of an old one stop.</summary>
+    private int _generation;
+    private bool _recorded;
+    private bool _practiceOnly;
+    private int _hintStep;
+    private Func<Puzzle?>? _nextPuzzle;
+    private string _nextLabel = "Nächstes Rätsel";
+    private string? _ratingLine;
+    // The move list starts at the opening for traps, at the puzzle for tactics.
+    private Position _listStart = Position.Start;
+    private List<string> _listPrefix = [];
+    private readonly Queue<string> _recent = new();
+    private readonly HashSet<string> _recentSet = new(StringComparer.Ordinal);
+
+    private TrapDefinition? TrapOf(Puzzle puzzle) =>
+        puzzle.Source == PuzzleSource.Lichess ? null : AllTraps.FirstOrDefault(t => t.Id == puzzle.Id);
+
+    #region Starting
+
+    private void OnStartTactics(object sender, RoutedEventArgs e)
+    {
+        if (_db is not { } db || !ReadRange(out int min, out int max)) return;
+        var chosen = _themeRows.Where(r => r.IsChecked).Select(r => r.Key).ToList();
+        if (chosen.Count == 0)
+        {
+            MessageBox.Show("Wähle mindestens ein Thema.", "Schachtrainer");
+            return;
+        }
+        bool all = chosen.Count == _themeRows.Count;
+        _progress.SelectedThemes = all ? [] : chosen.ToHashSet(StringComparer.Ordinal);
+        _progress.MinRating = min;
+        _progress.MaxRating = max;
+        SaveProgress();
+        var mask = all ? default : db.Mask(chosen);
+        Puzzle? Next()
+        {
+            var puzzle = db.Random(min, max, mask, _recentSet);
+            if (puzzle != null) Remember(puzzle.Id);
+            return puzzle;
+        }
+        var first = Next();
+        if (first == null)
+        {
+            MessageBox.Show("In diesem Wertungsbereich gibt es keine Rätsel zu den gewählten Themen.", "Schachtrainer");
+            return;
+        }
+        StartPuzzle(first, Next, "Nächstes Rätsel");
+    }
+
+    private void Remember(string id)
+    {
+        if (!_recentSet.Add(id)) return;
+        _recent.Enqueue(id);
+        if (_recent.Count > 500) _recentSet.Remove(_recent.Dequeue());
+    }
+
+    private void OnPlayTrap(object sender, RoutedEventArgs e)
+    {
+        if (TrapList.SelectedItem is not TrapRow row) return;
+        var traps = AllTraps.ToList();
+        int index = traps.IndexOf(row.Trap);
+        Puzzle? Next()
+        {
+            index = (index + 1) % traps.Count;
+            TrapList.SelectedIndex = index;
+            return traps[index].ToPuzzle();
+        }
+        StartPuzzle(row.Trap.ToPuzzle(), Next, "Nächste Falle");
+    }
+
+    private void OnRepeatMistakes(object sender, RoutedEventArgs e)
+    {
+        var due = new Queue<Puzzle>(_progress.DueMistakes(DateTime.UtcNow)
+            .Select(m => m.Source == PuzzleSource.Lichess ? m.Puzzle : AllTraps.FirstOrDefault(t => t.Id == m.PuzzleId)?.ToPuzzle() ?? m.Puzzle)
+            .OfType<Puzzle>());
+        if (due.Count == 0) return;
+        StartPuzzle(due.Dequeue(), () => due.Count > 0 ? due.Dequeue() : null, "Nächster Fehler");
+    }
+
+    private void OnRetry(object sender, RoutedEventArgs e)
+    {
+        if (_session == null) return;
+        StartPuzzle(_session.Puzzle, _nextPuzzle, _nextLabel, practiceOnly: true);
+    }
+
+    private void OnNext(object sender, RoutedEventArgs e)
+    {
+        var next = _nextPuzzle?.Invoke();
+        if (next == null)
+        {
+            OnBackToMenu(sender, e);
+            MessageBox.Show(_nextLabel == "Nächster Fehler" ? "Alle fälligen Fehler sind wiederholt." : "Keine weiteren Rätsel gefunden.", "Schachtrainer");
+            return;
+        }
+        StartPuzzle(next, _nextPuzzle, _nextLabel);
+    }
+
+    private async void StartPuzzle(Puzzle puzzle, Func<Puzzle?>? next, string nextLabel, bool practiceOnly = false)
+    {
+        int generation = ++_generation;
+        _editing = false;
+        _session = new PuzzleSession(puzzle);
+        _recorded = false;
+        _practiceOnly = practiceOnly;
+        _hintStep = 0;
+        _ratingLine = null;
+        _nextPuzzle = next;
+        _nextLabel = nextLabel;
+        ShowPanel(TrainPanel);
+        Board.Interactive = null;
+        Board.Arrow = null;
+        Board.HintSquare = null;
+        Board.WrongSquare = null;
+        Board.LastMove = null;
+        Board.Flipped = _session.SolverColor == PieceColor.Black;
+        BoardCaption.Text = $"Du spielst {Notation.ColorName(_session.SolverColor)}";
+
+        var trap = TrapOf(puzzle);
+        if (trap != null)
+        {
+            TrainTitle.Text = trap.Name;
+            TrainSubtitle.Text = (trap.Own ? "Eigene Falle" : "Eröffnungsfalle") + (trap.Opening.Length > 0 ? " · " + trap.Opening : "");
+        }
+        else
+        {
+            TrainTitle.Text = practiceOnly ? "Taktik-Rätsel (Übung)" : "Taktik-Rätsel";
+            TrainSubtitle.Text = "Wertung und Themen siehst du nach dem Lösen.";
+        }
+        SetStatus("Schau dir die Stellung an …", "", null);
+        TrapDescriptionText.Visibility = Visibility.Collapsed;
+        NextButton.Content = nextLabel;
+        UpdateButtons();
+
+        // Traps show their opening move by move, tactics just the position.
+        if (trap != null)
+        {
+            var (moves, _) = San.PlayLine(Position.Start, San.Tokens(trap.Setup));
+            _listStart = Position.Start;
+            _listPrefix = [];
+            var position = Position.Start;
+            Board.Show(position);
+            MoveListText.Text = "";
+            if (!await Wait(400, generation)) return;
+            foreach (var move in moves)
+            {
+                var after = position.Play(move);
+                _listPrefix.Add(San.ToSan(position, move));
+                Board.Show(after, move);
+                Board.LastMove = move;
+                Sounds.PlayMove(position, move, after);
+                position = after;
+                MoveListText.Text = Notation.MoveList(_listStart, _listPrefix);
+                if (!await Wait(practiceOnly ? 150 : 420, generation)) return;
+            }
+        }
+        else
+        {
+            _listStart = Position.FromFen(puzzle.Fen);
+            _listPrefix = [];
+            Board.Show(_listStart);
+            MoveListText.Text = "";
+            if (!await Wait(700, generation)) return;
+        }
+
+        var before = _session.Position;
+        _session.Begin();
+        ShowMove(before, _session.LastMove);
+        Board.Interactive = _session.SolverColor;
+        SetStatus($"{Notation.ColorName(_session.SolverColor)} ist am Zug",
+            trap != null ? "Dein Gegner hat gerade einen Fehler gemacht. Bestrafe ihn!" : "Finde den besten Zug.", null);
+        UpdateButtons();
+    }
+
+    #endregion
+
+    #region Playing
+
+    private async void OnBoardMove(Move move)
+    {
+        if (_editing)
+        {
+            EditorMove(move);
+            return;
+        }
+        if (_session is not { } session) return;
+        int generation = _generation;
+        var before = session.Position;
+        var verdict = session.TryMove(move);
+        switch (verdict)
+        {
+            case MoveVerdict.Wrong:
+                Board.Show(session.Position);
+                Board.WrongSquare = move.To;
+                Sounds.Play(Sfx.Wrong);
+                Record();
+                SetStatus("Das ist nicht der beste Zug", "Versuch es weiter – das Rätsel zählt aber als nicht gelöst." + RatingSuffix(), false);
+                UpdateButtons();
+                if (await Wait(900, generation)) Board.WrongSquare = null;
+                break;
+
+            case MoveVerdict.Correct:
+                Board.Interactive = null;
+                ClearHints();
+                ShowMove(before, move);
+                Sounds.Play(Sfx.Correct);
+                SetStatus("Richtig!", "Weiter so …", true);
+                UpdateButtons();
+                if (!await Wait(500, generation)) return;
+                var beforeReply = session.Position;
+                var reply = session.PlayOpponent();
+                ShowMove(beforeReply, reply);
+                if (session.Finished) Done();
+                else
+                {
+                    Board.Interactive = session.SolverColor;
+                    SetStatus("Richtig! Und jetzt?", "Finde den nächsten Zug.", true);
+                    UpdateButtons();
+                }
+                break;
+
+            case MoveVerdict.Solved:
+                ClearHints();
+                ShowMove(before, move);
+                Done();
+                break;
+
+            default:
+                Board.Show(session.Position);
+                break;
+        }
+    }
+
+    private void OnHint(object sender, RoutedEventArgs e)
+    {
+        if (_session is not { IsSolversTurn: true } session) return;
+        if (_hintStep == 0)
+        {
+            Board.HintSquare = session.HintPiece();
+            _hintStep = 1;
+        }
+        else
+        {
+            Board.Arrow = session.HintMove();
+            _hintStep = 2;
+        }
+        UpdateButtons();
+    }
+
+    private async void OnSolution(object sender, RoutedEventArgs e)
+    {
+        if (_session is not { IsSolversTurn: true } session) return;
+        int generation = _generation;
+        Board.Interactive = null;
+        ClearHints();
+        session.PlaySolutionMove(); // marks the attempt as shown before it is counted
+        Record();
+        // Replay from the solver's move: the session has already made it, so show it now.
+        ShowMove(null, session.LastMove);
+        SetStatus("Lösung", "Das Rätsel zählt als nicht gelöst." + RatingSuffix(), false);
+        UpdateButtons();
+        while (!session.Finished)
+        {
+            if (!await Wait(700, generation)) return;
+            var before = session.Position;
+            if (session.Position.SideToMove == session.SolverColor) session.PlaySolutionMove();
+            else session.PlayOpponent();
+            ShowMove(before, session.LastMove);
+        }
+        Done();
+    }
+
+    private void Done()
+    {
+        if (_session is not { } session) return;
+        Board.Interactive = null;
+        bool clean = !session.Failed && session.Help == HelpLevel.None;
+        Record();
+        if (clean) Sounds.Play(Sfx.Solved);
+        string title = session.Help == HelpLevel.Solution ? "Lösung gezeigt"
+            : session.Failed ? "Gelöst – aber mit Fehler"
+            : session.Help != HelpLevel.None ? "Gelöst – mit Tipp"
+            : "Gelöst!";
+        SetStatus(title, RatingSuffix().TrimStart(), clean);
+
+        var puzzle = session.Puzzle;
+        var trap = TrapOf(puzzle);
+        if (trap == null)
+        {
+            var themes = puzzle.Themes.Where(ThemeNames.IsTrainable).Select(ThemeNames.Display);
+            TrainSubtitle.Text = $"Rätsel-Wertung {puzzle.Rating} · {string.Join(", ", themes)}";
+        }
+        else if (trap.Description.Length > 0)
+        {
+            TrapDescriptionText.Text = trap.Description;
+            TrapDescriptionText.Visibility = Visibility.Visible;
+        }
+        UpdateButtons();
+    }
+
+    /// <summary>Counts the attempt once (not in practice mode) and saves.</summary>
+    private void Record()
+    {
+        if (_session is not { } session || _recorded || _practiceOnly) return;
+        _recorded = true;
+        bool trap = session.Puzzle.Source != PuzzleSource.Lichess;
+        int before = trap ? _progress.TrapRating : _progress.PuzzleRating;
+        int change = _progress.Record(session.Puzzle, session.Score, DateTime.UtcNow);
+        _ratingLine = $"{(trap ? "Fallen" : "Taktik")}-Wertung {before} → {before + change} ({(change >= 0 ? "+" : "")}{change})";
+        SaveProgress();
+    }
+
+    private string RatingSuffix() => _ratingLine == null ? "" : "\n" + _ratingLine;
+
+    #endregion
+
+    #region Display
+
+    private void ShowMove(Position? before, Move? move)
+    {
+        if (_session is not { } session) return;
+        Board.Show(session.Position, move);
+        Board.LastMove = move;
+        if (move is { } m && before != null) Sounds.PlayMove(before, m, session.Position);
+        else if (move != null) Sounds.Play(session.Position.IsCheck ? Sfx.Check : Sfx.Move);
+        MoveListText.Text = Notation.MoveList(_listStart, _listPrefix.Concat(session.PlayedSan));
+    }
+
+    private void ClearHints()
+    {
+        Board.HintSquare = null;
+        Board.Arrow = null;
+        Board.WrongSquare = null;
+        _hintStep = 0;
+    }
+
+    private void SetStatus(string text, string detail, bool? good)
+    {
+        StatusText.Text = text;
+        StatusDetail.Text = detail;
+        StatusDetail.Visibility = detail.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        StatusCard.Background = good switch
+        {
+            true => new SolidColorBrush(Color.FromRgb(0x3E, 0x55, 0x2A)),
+            false => new SolidColorBrush(Color.FromRgb(0x5E, 0x33, 0x2E)),
+            null => (Brush)FindResource("CardBg")
+        };
+    }
+
+    private void UpdateButtons()
+    {
+        var session = _session;
+        bool turn = session is { IsSolversTurn: true };
+        HintButton.IsEnabled = turn && _hintStep < 2;
+        HintButton.Content = _hintStep == 0 ? "Tipp: Figur" : "Tipp: Zug";
+        SolutionButton.IsEnabled = turn;
+        RetryButton.IsEnabled = session != null && (session.Finished || session.Failed);
+    }
+
+    /// <summary>Waits, then tells whether the same puzzle is still on.</summary>
+    private async Task<bool> Wait(int milliseconds, int generation)
+    {
+        await Task.Delay(milliseconds);
+        return generation == _generation;
+    }
+
+    #endregion
+}

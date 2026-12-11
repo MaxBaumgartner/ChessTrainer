@@ -1,0 +1,202 @@
+[
+  {
+    "id": "schaefermatt",
+    "name": "Schäfermatt",
+    "opening": "Königsbauer (1.e4 e5)",
+    "rating": 500,
+    "setup": "1. e4 e5 2. Bc4 Nc6 3. Qh5",
+    "blunder": "Nf6",
+    "solution": "Qxf7#",
+    "description": "Dame und Läufer zielen beide auf f7, das nur der König deckt. Nach 3...Nf6?? ist Dxf7 matt. Richtig wäre 3...g6 oder 3...De7."
+  },
+  {
+    "id": "narrenmatt",
+    "name": "Narrenmatt",
+    "opening": "Bird / Barnes (1.f3)",
+    "rating": 400,
+    "setup": "1. f3 e5",
+    "blunder": "g4",
+    "solution": "Qh4#",
+    "description": "Weiß öffnet mit f3 und g4 die Diagonale h4–e1. Die Dame setzt sofort matt – das kürzeste Matt im Schach."
+  },
+  {
+    "id": "legal",
+    "name": "Légal-Matt",
+    "opening": "Philidor-Verteidigung",
+    "rating": 1100,
+    "setup": "1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3",
+    "blunder": "g6",
+    "solution": "Nxe5 Bxd1 Bxf7+ Ke7 Nd5#",
+    "description": "Der Läufer auf g4 fesselt den Springer nur scheinbar. Weiß gibt die Dame, und die Leichtfiguren setzen matt. Nach 5.Sxe5 muss Schwarz 5...dxe5 spielen und verliert nur einen Bauern."
+  },
+  {
+    "id": "blackburne-shilling",
+    "name": "Blackburne-Shilling-Gambit",
+    "opening": "Italienisch",
+    "rating": 1000,
+    "setup": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4",
+    "blunder": "Nxe5",
+    "solution": "Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#",
+    "description": "Der Bauer e5 ist vergiftet: Dg5 greift g2 an, und nach Sxf7 setzt Schwarz mit Dame und Springer matt. Weiß sollte 4.Sxd4 oder 4.c3 spielen."
+  },
+  {
+    "id": "lasker",
+    "name": "Lasker-Falle",
+    "opening": "Albins Gegengambit",
+    "rating": 1400,
+    "setup": "1. d4 d5 2. c4 e5 3. dxe5 d4",
+    "blunder": "e3",
+    "solution": "Bb4+ Bd2 dxe3 Bxb4 exf2+ Ke2 fxg1=N+",
+    "description": "Nach 6.Lxb4?? schlägt der Bauer bis g1 durch und wird zum Springer – mit Schach! Eine Dame wäre schwächer, weil der Turm sie schlagen könnte."
+  },
+  {
+    "id": "elefant",
+    "name": "Elefantenfalle",
+    "opening": "Damengambit (abgelehnt)",
+    "rating": 1300,
+    "setup": "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. cxd5 exd5",
+    "blunder": "Nxd5",
+    "solution": "Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8",
+    "description": "Der Springer auf f6 scheint gefesselt, ist es aber nicht: Nach 6...Sxd5! verliert Weiß nach Lxd8 Lb4+ eine ganze Figur."
+  },
+  {
+    "id": "arche-noah",
+    "name": "Arche-Noah-Falle",
+    "opening": "Spanisch",
+    "rating": 1300,
+    "setup": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4",
+    "blunder": "Qxd4",
+    "solution": "c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4",
+    "description": "Die Bauern a6, b5 und c4 sperren den weißen Läufer auf b3 ein. Weiß muss mit 8.c3 oder 8.Ld5 vorbeugen."
+  },
+  {
+    "id": "fried-liver",
+    "name": "Fried-Liver-Angriff",
+    "opening": "Zweispringerspiel",
+    "rating": 1100,
+    "setup": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5",
+    "blunder": "Nxd5",
+    "solution": "Nxf7 Kxf7 Qf3+ Ke6 Nc3",
+    "description": "Nach 5...Sxd5? opfert Weiß auf f7 und jagt den König in die Brettmitte. Besser ist 5...Sa5."
+  },
+  {
+    "id": "englund",
+    "name": "Englund-Gambit-Falle",
+    "opening": "Englund-Gambit",
+    "rating": 1000,
+    "setup": "1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7",
+    "blunder": "Bf4",
+    "solution": "Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#",
+    "description": "Die Dame holt sich b2, und nach Lc3? fesselt Lb4 – am Ende setzt Dc1 auf der Grundreihe matt."
+  },
+  {
+    "id": "sibirisch",
+    "name": "Sibirische Falle",
+    "opening": "Sizilianisch (Smith-Morra-Gambit)",
+    "rating": 1300,
+    "setup": "1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 e6 6. Bc4 Qc7 7. O-O Nf6 8. Qe2 Ng4",
+    "blunder": "h3",
+    "solution": "Nd4 Nxd4 Qh2#",
+    "description": "Sd4! lenkt den Springer f3 ab, der h2 verteidigt. Nimmt Weiß, setzt Dh2 matt; sonst verliert Weiß die Dame."
+  },
+  {
+    "id": "mortimer",
+    "name": "Mortimer-Falle",
+    "opening": "Spanisch (Berliner Verteidigung)",
+    "rating": 1200,
+    "setup": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Ne7",
+    "blunder": "Nxe5",
+    "solution": "c6 Ba4 Qa5+ c3 Qxe5",
+    "description": "Der Bauer e5 ist Köder: c6 vertreibt den Läufer, und Da5+ gabelt König und Springer."
+  },
+  {
+    "id": "kieninger",
+    "name": "Kieninger-Falle",
+    "opening": "Budapester Gambit",
+    "rating": 1300,
+    "setup": "1. d4 Nf6 2. c4 e5 3. dxe5 Ng4 4. Nf3 Nc6 5. Bf4 Bb4+ 6. Nbd2 Qe7 7. a3 Ngxe5",
+    "blunder": "axb4",
+    "solution": "Nd3#",
+    "description": "Der Bauer e2 ist durch die Dame e7 gefesselt und kann den Springer auf d3 nicht schlagen – Matt."
+  },
+  {
+    "id": "angelfalle",
+    "name": "Angelrutenfalle",
+    "opening": "Spanisch (Berliner Verteidigung)",
+    "rating": 1200,
+    "setup": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Ng4 5. h3 h5",
+    "blunder": "hxg4",
+    "solution": "hxg4 Ne1 Qh4 f3 g3",
+    "description": "Nach hxg4 ist die h-Linie offen: Dame und Bauer g3 drohen Dh2 matt. Weiß darf den Springer auf g4 nicht nehmen."
+  },
+  {
+    "id": "stafford",
+    "name": "Stafford-Gambit-Falle",
+    "opening": "Russisch (Stafford-Gambit)",
+    "rating": 1100,
+    "setup": "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 dxc6 5. d3 Bc5",
+    "blunder": "Bg5",
+    "solution": "Nxe4 Bxd8 Bxf2+ Ke2 Bg4#",
+    "description": "Schwarz gibt die Dame und setzt mit beiden Läufern und dem Springer matt. Weiß sollte 6.Le2 spielen."
+  },
+  {
+    "id": "caro-kann-ersticktes",
+    "name": "Ersticktes Matt im Caro-Kann",
+    "opening": "Caro-Kann",
+    "rating": 900,
+    "setup": "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Qe2",
+    "blunder": "Ngf6",
+    "solution": "Nd6#",
+    "description": "Der Bauer e7 ist durch die Dame e2 gefesselt und kann den Springer d6 nicht schlagen. Der König ist von eigenen Figuren eingesperrt."
+  },
+  {
+    "id": "russisch-abzug",
+    "name": "Abzugsschach im Russisch",
+    "opening": "Russisch",
+    "rating": 900,
+    "setup": "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2",
+    "blunder": "Nf6",
+    "solution": "Nc6+ Be7 Nxd8",
+    "description": "Wer im Russisch zu früh kopiert, verliert die Dame: Sc6+ ist Abzugsschach durch die Dame e2. Schwarz muss 4...De7 spielen."
+  },
+  {
+    "id": "damiano",
+    "name": "Damiano-Verteidigung",
+    "opening": "Damiano (1.e4 e5 2.Sf3 f6)",
+    "rating": 800,
+    "setup": "1. e4 e5 2. Nf3",
+    "blunder": "f6",
+    "solution": "Nxe5 fxe5 Qh5+ g6 Qxe5+ Qe7 Qxh8",
+    "description": "f6 schwächt die Diagonale h5–e8. Nach dem Springeropfer gabelt die Dame König und Turm h8."
+  },
+  {
+    "id": "dga-b5",
+    "name": "Bauernraub im Damengambit",
+    "opening": "Angenommenes Damengambit",
+    "rating": 900,
+    "setup": "1. d4 d5 2. c4 dxc4 3. e3",
+    "blunder": "b5",
+    "solution": "a4 c6 axb5 cxb5 Qf3",
+    "description": "Wer den Gambitbauern mit b5 festhalten will, öffnet die Diagonale zum Turm a8. Df3 greift ihn an."
+  },
+  {
+    "id": "tarrasch-spanisch",
+    "name": "Tarrasch-Falle",
+    "opening": "Spanisch (Offene Variante)",
+    "rating": 1600,
+    "setup": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6 9. c3 Be7 10. Re1 O-O 11. Nd4",
+    "blunder": "Qd7",
+    "solution": "Nxe6 fxe6 Rxe4 dxe4 Bxe6+",
+    "description": "Nach dem Abtausch auf e6 und dem Turmopfer auf e4 spießt Lxe6+ König und Dame auf."
+  },
+  {
+    "id": "from",
+    "name": "From-Gambit-Falle",
+    "opening": "Bird-Eröffnung (From-Gambit)",
+    "rating": 1000,
+    "setup": "1. f4 e5 2. fxe5 d6 3. exd6 Bxd6",
+    "blunder": "Nc3",
+    "solution": "Qh4+ g3 Qxg3+ hxg3 Bxg3#",
+    "description": "Ohne f-Bauern ist die Diagonale h4–e1 offen. Nach dem Damenopfer setzt der Läufer auf g3 matt. Weiß muss 4.Sf3 spielen."
+  }
+]

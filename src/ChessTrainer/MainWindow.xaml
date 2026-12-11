@@ -126,7 +126,7 @@
                                 <Button Content="Eröffnungen auswählen" Margin="0,8,0,0" Click="OnChooseOpenings"/>
                             </StackPanel>
                             <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,8"
-                                       Text="Spiel die Theoriezüge deiner Eröffnungen, der Gegner antwortet. Nach drei fehlerfreien Durchgängen gilt eine Eröffnung als gelernt (✓)."/>
+                                       Text="Spiel die Theoriezüge deiner Eröffnungen und ihre Fallen, der Gegner antwortet. Eine Variante ist nach zwei fehlerfreien Durchgängen gelernt. Mit dem Stift wählst du Varianten und Fallen aus."/>
                             <TextBlock x:Name="NoOpeningsText" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"
                                        Text="Du hast noch keine Eröffnungen ausgewählt. Klick unten auf „Eröffnungen auswählen“."/>
                             <ListBox x:Name="OpeningList" MouseDoubleClick="OnPracticeOpening">
@@ -135,6 +135,10 @@
                                         <DockPanel>
                                             <TextBlock DockPanel.Dock="Left" Text="{Binding Done}" Foreground="{StaticResource Accent}"
                                                        Width="20" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <Button DockPanel.Dock="Right" Tag="{Binding Opening}" Click="OnEditOpeningRow" Padding="8,6" Margin="8,0,0,0"
+                                                    VerticalAlignment="Center" ToolTip="Varianten und Fallen auswählen">
+                                                <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets"/>
+                                            </Button>
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Runs}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
@@ -405,7 +409,7 @@
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
                         <Button x:Name="OpeningHintButton" Content="Tipp: nächsten Zug zeigen" Click="OnOpeningHint"/>
-                        <Button x:Name="OpeningNextButton" Content="Nächste Eröffnung" Style="{StaticResource Primary}" Margin="0,8,0,0" Click="OnNextOpening"/>
+                        <Button x:Name="OpeningNextButton" Content="Weiter" Style="{StaticResource Primary}" Margin="0,8,0,0" Click="OnNextOpening"/>
                         <UniformGrid Columns="2" Margin="0,8,0,0">
                             <Button Content="Nochmal" Margin="0,0,4,0" Click="OnRetryOpening"/>
                             <Button Content="Zum Menü" Margin="4,0,0,0" Click="OnBackToMenu"/>

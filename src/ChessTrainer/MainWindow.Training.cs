@@ -101,6 +101,11 @@ public partial class MainWindow
 
     private void OnNext(object sender, RoutedEventArgs e)
     {
+        if (_queueOpening != null)
+        {
+            AdvanceOpeningQueue();
+            return;
+        }
         if (_nextPuzzle == null)
         {
             OnBackToMenu(sender, e);

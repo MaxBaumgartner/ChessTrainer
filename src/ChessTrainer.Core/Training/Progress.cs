@@ -62,16 +62,46 @@ public sealed class Progress
     // Openings.
     /// <summary>Openings the player chose to learn; null until the first-start choice was made.</summary>
     public List<string>? ChosenOpenings { get; set; }
-    /// <summary>Clean runs per opening (no mistake, no hint).</summary>
+    /// <summary>Clean runs per variation ("opening/line"), no mistake and no hint.</summary>
     public Dictionary<string, int> OpeningRuns { get; set; } = new(StringComparer.Ordinal);
     public int OpeningsPracticed { get; set; }
+    /// <summary>Variations and traps switched off with the pencil ("line:opening/line", "trap:opening/trap"); all are on by default.</summary>
+    public HashSet<string> DisabledOpeningParts { get; set; } = new(StringComparer.Ordinal);
 
-    public bool OpeningLearned(string id) => OpeningRuns.GetValueOrDefault(id) >= Openings.LearnedAfter;
+    public bool PartEnabled(string part) => !DisabledOpeningParts.Contains(part);
 
-    public void RecordOpening(string id, bool clean)
+    public IEnumerable<OpeningLine> EnabledLines(Opening opening) =>
+        opening.Lines.Where(l => PartEnabled(Opening.LinePart(opening, l)));
+
+    public IEnumerable<TrapDefinition> EnabledTraps(Opening opening) =>
+        opening.Traps.Where(t => PartEnabled(Opening.TrapPart(opening, t)));
+
+    public bool LineLearned(Opening opening, OpeningLine line) =>
+        OpeningRuns.GetValueOrDefault(Opening.LineKey(opening, line)) >= Openings.LearnedAfter;
+
+    /// <summary>An opening is learned when all its switched-on variations are.</summary>
+    public bool OpeningLearned(Opening opening)
+    {
+        var lines = EnabledLines(opening).ToList();
+        return lines.Count > 0 && lines.All(l => LineLearned(opening, l));
+    }
+
+    public void RecordOpening(Opening opening, OpeningLine line, bool clean)
     {
         OpeningsPracticed++;
-        if (clean) OpeningRuns[id] = OpeningRuns.GetValueOrDefault(id) + 1;
+        string key = Opening.LineKey(opening, line);
+        if (clean) OpeningRuns[key] = OpeningRuns.GetValueOrDefault(key) + 1;
+    }
+
+    /// <summary>Older versions counted runs per opening: those count for its first variation.</summary>
+    public void MigrateOpenings()
+    {
+        foreach (var key in OpeningRuns.Keys.Where(k => !k.Contains('/')).ToList())
+        {
+            var opening = Openings.All.FirstOrDefault(o => o.Id == key);
+            if (opening != null) OpeningRuns[Opening.LineKey(opening, opening.Lines[0])] = OpeningRuns[key];
+            OpeningRuns.Remove(key);
+        }
     }
 
     // Daily puzzle.

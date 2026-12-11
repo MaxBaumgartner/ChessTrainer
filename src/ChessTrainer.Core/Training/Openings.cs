@@ -5,45 +5,64 @@ using ChessTrainer.Core.Chess;
 
 namespace ChessTrainer.Core.Training;
 
+/// <summary>One variation of an opening, in SAN from the starting position; it ends with the learner's move.</summary>
+public sealed class OpeningLine
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    [JsonPropertyName("moves")] public string Moves { get; set; } = "";
+
+    [JsonIgnore] public IReadOnlyList<Move> Line => field ??= San.PlayLine(Position.Start, San.Tokens(Moves)).Moves;
+    [JsonIgnore] public Position End => field ??= San.PlayLine(Position.Start, San.Tokens(Moves)).End;
+}
+
 /// <summary>
-/// An opening to learn: one main line in SAN from the starting position. The learner plays <see cref="Side"/>, the
-/// app plays the other side. The line does not have to win anything; it is the usual theory.
+/// An opening to learn: several variations (usual theory, they do not have to win anything) and the traps that start
+/// with its <see cref="Trunk"/>. The learner plays <see cref="Side"/>, the app plays the other side.
 /// </summary>
 public sealed class Opening
 {
     [JsonPropertyName("id")] public string Id { get; set; } = "";
     [JsonPropertyName("name")] public string Name { get; set; } = "";
-    /// <summary>"Weiß", "Schwarz gegen 1.e4" or "Schwarz gegen 1.d4".</summary>
-    [JsonPropertyName("group")] public string Group { get; set; } = "";
     [JsonPropertyName("side")] public string SideName { get; set; } = "white";
-    [JsonPropertyName("moves")] public string Moves { get; set; } = "";
+    /// <summary>The moves every trap of this opening starts with.</summary>
+    [JsonPropertyName("trunk")] public string Trunk { get; set; } = "";
     [JsonPropertyName("description")] public string Description { get; set; } = "";
+    [JsonPropertyName("lines")] public List<OpeningLine> Lines { get; set; } = [];
 
     [JsonIgnore] public PieceColor Side => SideName == "black" ? PieceColor.Black : PieceColor.White;
 
-    [JsonIgnore] public IReadOnlyList<Move> Line => San.PlayLine(Position.Start, San.Tokens(Moves)).Moves;
+    /// <summary>White's first move of the main line, e.g. "e4".</summary>
+    [JsonIgnore] public string FirstMove => San.Tokens(Lines[0].Moves).First();
 
-    [JsonIgnore] public Position End => San.PlayLine(Position.Start, San.Tokens(Moves)).End;
+    /// <summary>"Weiß · 1.e4" or "Schwarz gegen 1.d4".</summary>
+    [JsonIgnore] public string Group => (Side == PieceColor.White ? "Weiß · 1." : "Schwarz gegen 1.") + FirstMove;
 
-    /// <summary>The first two moves (e.g. "e4 e5"): traps that start the same way belong to this opening.</summary>
-    [JsonIgnore] public IReadOnlyList<string> Start => San.Tokens(Moves).Take(2).ToList();
+    /// <summary>The position shown for the opening: the end of its first variation.</summary>
+    [JsonIgnore] public Position End => Lines[0].End;
 
-    /// <summary>Whether a trap starts with the same two moves as this opening.</summary>
+    /// <summary>The built-in traps that start with the trunk.</summary>
+    [JsonIgnore] public IReadOnlyList<TrapDefinition> Traps => field ??= Training.Traps.BuiltIn.Where(Contains).OrderBy(t => t.Rating).ToList();
+
+    /// <summary>Whether a trap starts with this opening's trunk.</summary>
     public bool Contains(TrapDefinition trap)
     {
-        var trapMoves = San.Tokens(trap.Setup + " " + trap.Blunder).Take(2).ToList();
-        return trapMoves.SequenceEqual(Start);
+        var trunk = San.Tokens(Trunk).ToList();
+        var trapMoves = San.Tokens(trap.Setup + " " + trap.Blunder + " " + trap.Solution).Take(trunk.Count).ToList();
+        return trunk.Count > 0 && trapMoves.SequenceEqual(trunk);
     }
+
+    public static string LineKey(Opening opening, OpeningLine line) => opening.Id + "/" + line.Id;
+    public static string LinePart(Opening opening, OpeningLine line) => "line:" + LineKey(opening, line);
+    public static string TrapPart(Opening opening, TrapDefinition trap) => "trap:" + opening.Id + "/" + trap.Id;
 }
 
 public static class Openings
 {
-    /// <summary>Clean runs after which an opening counts as learned.</summary>
-    public const int LearnedAfter = 3;
+    /// <summary>Clean runs after which a variation counts as learned.</summary>
+    public const int LearnedAfter = 2;
 
     public static IReadOnlyList<Opening> All { get; } = Load();
-
-    public static IReadOnlyList<string> Groups { get; } = ["Weiß", "Schwarz gegen 1.e4", "Schwarz gegen 1.d4"];
 
     private static List<Opening> Load()
     {
@@ -65,6 +84,7 @@ public sealed class OpeningSession
     private int _next;
 
     public Opening Opening { get; }
+    public OpeningLine Variation { get; }
     public Position Position { get; private set; } = Position.Start;
     public Move? LastMove { get; private set; }
     public List<string> PlayedSan { get; } = [];
@@ -75,10 +95,11 @@ public sealed class OpeningSession
     public int Count => _line.Count;
     public int Played => _next;
 
-    public OpeningSession(Opening opening)
+    public OpeningSession(Opening opening, OpeningLine variation)
     {
         Opening = opening;
-        _line = opening.Line;
+        Variation = variation;
+        _line = variation.Line;
     }
 
     public bool IsLearnersTurn => !Finished && Position.SideToMove == Opening.Side;

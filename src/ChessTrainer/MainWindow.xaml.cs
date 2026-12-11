@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _progress = Progress.Load(App.ProgressPath);
+        _progress.MigrateOpenings();
         _ownTraps = Traps.LoadOwn(App.OwnTrapsPath);
         Sounds.Enabled = _progress.Sound;
         SoundBox.IsChecked = _progress.Sound;
@@ -147,7 +148,8 @@ public partial class MainWindow : Window
             _progress.ChosenOpenings = [.. action[7..].Split(',')];
             OnBackToMenu(this, new RoutedEventArgs());
         }
-        else if (action.StartsWith("opening:")) StartOpening(Openings.All.First(o => o.Id == action[8..]));
+        else if (action.StartsWith("opening:")) StartOpeningQueue(Openings.All.First(o => o.Id == action[8..]));
+        else if (action == "next") OnNext(this, new RoutedEventArgs());
         else if (action == "openinghint") OnOpeningHint(this, new RoutedEventArgs());
         else if (action.StartsWith("move:") && _opening is { } os) OpeningMove(San.Parse(os.Position, action[5..]));
         else if (action == "mine") TrapOpenMine.IsChecked = true;
@@ -286,6 +288,7 @@ public partial class MainWindow : Window
         _editing = false;
         _game = null;
         _opening = null;
+        _queueOpening = null;
         _dailyPuzzleShown = null;
         _showingWhy = false;
         StopRush();
@@ -358,7 +361,7 @@ public partial class MainWindow : Window
         AddLine($"Taktik-Wertung: {_progress.PuzzleRating}  ({_progress.PuzzlesPlayed} Rätsel gespielt)", 15, FontWeights.SemiBold);
         AddLine($"Fallen-Wertung: {_progress.TrapRating}  ({solvedTraps} von {traps} Fallen ohne Hilfe gelöst)", 15, FontWeights.SemiBold);
         var chosenOpenings = ChosenOpenings;
-        AddLine($"Eröffnungen: {chosenOpenings.Count(o => _progress.OpeningLearned(o.Id))} von {chosenOpenings.Count} ausgewählten gelernt ({_progress.OpeningsPracticed}-mal geübt)", 15, FontWeights.SemiBold);
+        AddLine($"Eröffnungen: {chosenOpenings.Count(o => _progress.OpeningLearned(o))} von {chosenOpenings.Count} ausgewählten gelernt ({_progress.OpeningsPracticed}-mal geübt)", 15, FontWeights.SemiBold);
         AddLine($"Fehler zum Wiederholen: {_progress.Mistakes.Count}, davon fällig: {_progress.DueMistakes(DateTime.UtcNow).Count()}", 14, FontWeights.Normal);
         AddLine("Wertungsverlauf Taktik", 18, FontWeights.SemiBold).Margin = new Thickness(0, 18, 0, 8);
         StatsPanel.Children.Add(new Controls.RatingChart { Points = _progress.PuzzleHistory, Line = (Brush)FindResource("Accent") });

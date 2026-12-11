@@ -53,8 +53,16 @@ public partial class MainWindow
         {
             // Automatic: the range follows the rating after every puzzle; widened when it is empty.
             if (_progress.AutoRange) (min, max) = Progress.AutoBand(_progress.PuzzleRating);
-            var puzzle = db.Random(min, max, mask, _recentSet)
-                         ?? (_progress.AutoRange ? db.Random(min - 300, max + 300, mask, _recentSet) : null);
+            Puzzle? puzzle = null;
+            if (_progress.PreferWeakThemes)
+            {
+                // Weak themes first: one theme picked by its solved share, then a puzzle of that theme.
+                var weak = db.Mask([WeakThemes.Pick(chosen, _progress.Themes, Random.Shared)]);
+                puzzle = db.Random(min, max, weak, _recentSet)
+                         ?? (_progress.AutoRange ? db.Random(min - 300, max + 300, weak, _recentSet) : null);
+            }
+            puzzle ??= db.Random(min, max, mask, _recentSet)
+                       ?? (_progress.AutoRange ? db.Random(min - 300, max + 300, mask, _recentSet) : null);
             if (puzzle != null) Remember(puzzle.Id);
             return puzzle;
         }

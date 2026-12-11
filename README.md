@@ -2,7 +2,7 @@
 
 Eine Windows-App zum Schach-Üben – offline, ohne Online-Partien.
 
-- **Taktik-Rätsel** aus der freien Lichess-Rätseldatenbank: Themen auswählen (Gabel, Fesselung, Matt in 2 …), eigene Rätsel-Wertung. Der Wertungsbereich folgt automatisch deiner Wertung (bis 250 darüber) oder wird fest eingestellt. Im Rätsel stehen seine Wertung und deine.
+- **Taktik-Rätsel** aus der freien Lichess-Rätseldatenbank: Themen auswählen (Gabel, Fesselung, Matt in 2 …), eigene Rätsel-Wertung. Der Wertungsbereich folgt automatisch deiner Wertung (bis 250 darüber) oder wird fest eingestellt. Auf Wunsch kommen schwache Themen (wenig Prozent gelöst) viel öfter. Im Rätsel stehen seine Wertung und deine.
 - **Tägliches Rätsel** mit Serie (🔥 Tage am Stück).
 - **Eröffnungen lernen**: Beim ersten Start wählst du in drei Schritten (Farbe, erster Zug, Bilder der Stellungen; seitliche Maustasten für zurück und vor) deine Eröffnungen aus 45 Eröffnungen mit 116 Varianten (Italienisch, Spanisch, Londoner, Katalanisch, Réti, Sizilianisch, Caro-Kann, Slawisch, Grünfeld, Königsindisch …, für Weiß und für Schwarz). Mit dem Stift schaltest du einzelne Varianten und die Fallen der Eröffnung an oder aus. Beim Üben kommen Varianten und Fallen abwechselnd; du spielst deine Züge, der Gegner antwortet nach Theorie; nach zwei fehlerfreien Durchgängen ist eine Variante gelernt. Jede Variante ist mit Stockfish geprüft (kein Zug verliert mehr als 0,7 Bauern; einzige Ausnahme ist das Königsgambit selbst).
 - **Gegen alle Eröffnungen**: Der Gegner spielt zufällig irgendeine der 116 Varianten (oder nur deine), du antwortest mit Theorie – jeder passende Theoriezug zählt. Am Ende siehst du, welche Eröffnung es war; Rekord für fehlerfreie Runden in Folge.

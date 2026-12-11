@@ -45,6 +45,7 @@ public partial class MainWindow : Window
         MinRatingBox.Text = _progress.MinRating.ToString();
         MaxRatingBox.Text = _progress.MaxRating.ToString();
         AutoRangeBox.IsChecked = _progress.AutoRange;
+        WeakThemesBox.IsChecked = _progress.PreferWeakThemes;
         ApplyLook();
         Board.MoveRequested += OnBoardMove;
         Board.SquareClicked += OnBoardSquare;
@@ -330,6 +331,12 @@ public partial class MainWindow : Window
 
     private void OnThemeClicked(object sender, RoutedEventArgs e) =>
         AllThemesBox.IsChecked = _themeRows.All(r => r.IsChecked);
+
+    private void OnWeakThemes(object sender, RoutedEventArgs e)
+    {
+        _progress.PreferWeakThemes = WeakThemesBox.IsChecked == true;
+        SaveProgress();
+    }
 
     private void OnAutoRange(object sender, RoutedEventArgs e)
     {

@@ -122,6 +122,8 @@ public sealed class Progress
     public int MinRating { get; set; } = 1000;
     /// <summary>Puzzles from the own rating up to <see cref="AutoAbove"/> above it, following the rating (default).</summary>
     public bool AutoRange { get; set; } = true;
+    /// <summary>Tactics: themes with the lowest solved share come more often.</summary>
+    public bool PreferWeakThemes { get; set; }
     public const int AutoAbove = 250;
 
     /// <summary>The automatic range for a rating: from the rating to a bit above, so puzzles are a little hard.</summary>

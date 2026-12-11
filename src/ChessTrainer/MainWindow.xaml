@@ -81,6 +81,8 @@
                                                 ToolTip="Setzt den Bereich auf deine Wertung ± 200"/>
                                     </StackPanel>
                                 </DockPanel>
+                                <CheckBox x:Name="WeakThemesBox" Content="Schwache Themen zuerst (wenig Prozent = öfter)" Margin="0,0,0,8"
+                                          Click="OnWeakThemes" ToolTip="Themen mit wenig Prozent kommen viel öfter, starke nur noch ab und zu"/>
                                 <CheckBox x:Name="AutoRangeBox" Content="Automatisch: ab deiner Wertung bis 250 darüber" Margin="0,0,0,10"
                                           Click="OnAutoRange" ToolTip="Der Bereich wächst mit deiner Wertung mit, damit die Rätsel fordernd bleiben"/>
                                 <Button x:Name="StartTacticsButton" Content="Start" Style="{StaticResource Primary}" Click="OnStartTactics"/>

@@ -34,7 +34,8 @@ public static class PieceStyles
         new("neon", "Neon", Neon),
         new("8bit", "8-Bit", Pixel),
         new("buchstaben", "Buchstaben", Letters),
-        new("blind", "Blind (unsichtbar)", (_, _, _) => { })
+        new("blind", "Blind (unsichtbar)", (_, _, _) => { }),
+        .. SvgPieces.Sets.Select(SvgPieces.Style)
     ];
 
     public static PieceStyle Get(string? key) => All.FirstOrDefault(s => s.Key == key) ?? All[0];

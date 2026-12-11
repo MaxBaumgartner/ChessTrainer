@@ -21,6 +21,9 @@ public partial class MainWindow
         Board.Theme = BoardThemes.Get(_progress.BoardTheme);
         Board.ShowCoordinates = _progress.ShowCoordinates;
         Board.ShowLegalMoves = _progress.ShowLegalMoves;
+        var set = SvgPieces.Sets.FirstOrDefault(x => "lichess-" + x.Folder == Board.Pieces.Key);
+        LookCredit.Text = set == null ? "" : $"Figuren „{set.Name}“ von {set.Author} · Lizenz {set.License} · aus Lichess";
+        LookCredit.Visibility = set == null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void OnOpenSettings(object sender, RoutedEventArgs e)

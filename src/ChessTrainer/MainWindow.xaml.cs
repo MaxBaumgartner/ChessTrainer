@@ -140,6 +140,7 @@ public partial class MainWindow : Window
             StartPuzzle(trap.ToPuzzle(), null, "Nächste Falle", practiceOnly: true);
         }
         else if (action == "settings") OnOpenSettings(this, new RoutedEventArgs());
+        else if (action.StartsWith("scroll:")) PieceStyleList.ScrollIntoView(PieceStyleList.Items[int.Parse(action[7..])]);
         else if (action.StartsWith("look:"))
         {
             var parts = action.Split(':');

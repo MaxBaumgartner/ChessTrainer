@@ -27,3 +27,7 @@ werden im Programm gezeichnet und gehören zu diesem Projekt.
 Rätsel: [Lichess-Rätseldatenbank](https://database.lichess.org/#puzzles), CC0.
 SVG-Darstellung: [SharpVectors](https://github.com/ElinamLLC/SharpVectors), BSD-3-Clause.
 Entpacken der Rätsel: [ZstdSharp](https://github.com/oleg-st/ZstdSharp), MIT.
+
+Schach-Engine: [Stockfish](https://github.com/official-stockfish/Stockfish), GPLv3. Nicht in diesem Repository und nicht im
+Programm enthalten: Die App lädt auf Wunsch das offizielle Release von GitHub nach `%LOCALAPPDATA%\ChessTrainer\stockfish`
+(mit der Lizenzdatei `Copying.txt`) und startet es als eigenes Programm über das UCI-Protokoll.

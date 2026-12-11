@@ -45,12 +45,14 @@ public partial class MainWindow : Window
         MaxRatingBox.Text = _progress.MaxRating.ToString();
         ApplyLook();
         Board.MoveRequested += OnBoardMove;
+        Board.SquareClicked += OnBoardSquare;
         Board.Show(Position.Start);
         Loaded += async (_, _) => await OpenDatabaseAsync();
-        Closed += (_, _) =>
+        Closed += async (_, _) =>
         {
             SaveProgress();
             _db?.Dispose();
+            await DisposeEngineAsync();
         };
         RefreshMenu();
     }
@@ -80,6 +82,9 @@ public partial class MainWindow : Window
             }
         }
         RefreshThemes();
+        RefreshDaily();
+        RefreshPractice();
+        RushButton.IsEnabled = _db != null;
     }
 
     private void RefreshThemes()
@@ -132,6 +137,34 @@ public partial class MainWindow : Window
     internal void RunSnapshotAction(string action)
     {
         if (action == "tab:traps") TabTraps.IsChecked = true;
+        else if (action == "tab:practice") TabPractice.IsChecked = true;
+        else if (action == "tab:play") TabPlay.IsChecked = true;
+        else if (action == "rush") OnStartRush(this, new RoutedEventArgs());
+        else if (action == "coords") OnStartCoordinates(this, new RoutedEventArgs());
+        else if (action == "blind") OnStartBlind(this, new RoutedEventArgs());
+        else if (action == "main") OnExerciseMain(this, new RoutedEventArgs());
+        else if (action == "daily") OnDaily(this, new RoutedEventArgs());
+        else if (action == "why") OnWhy(this, new RoutedEventArgs());
+        else if (action.StartsWith("click:")) OnBoardSquare(Square.Parse(action[6..]));
+        else if (action.StartsWith("move:") && _game is { } g) GameMove(San.Parse(g.History[^1], action[5..]));
+        else if (action.StartsWith("move:") && _session?.Position is { } p) OnBoardMove(San.Parse(p, action[5..]));
+        else if (action == "black") PlayBlack.IsChecked = true;
+        else if (action == "gamehint") OnGameHint(this, new RoutedEventArgs());
+        else if (action.StartsWith("game:"))
+        {
+            LevelList.SelectedIndex = int.Parse(action[5..]) - 1;
+            OnStartGame(this, new RoutedEventArgs());
+        }
+        else if (action.StartsWith("endgame:"))
+        {
+            EndgameList.SelectedItem = ((IEnumerable<EndgameRow>)EndgameList.ItemsSource).First(r => r.Endgame.Id == action[8..]);
+            OnStartEndgame(this, new RoutedEventArgs());
+        }
+        else if (action.StartsWith("filter:"))
+        {
+            if (action.Contains("black")) TrapColorBlack.IsChecked = true;
+            if (action.Contains("e4")) TrapOpenE4.IsChecked = true;
+        }
         else if (action == "tab:stats") TabStats.IsChecked = true;
         else if (action == "editor") OnNewTrap(this, new RoutedEventArgs());
         else if (action.StartsWith("trap:"))
@@ -163,7 +196,7 @@ public partial class MainWindow : Window
         RepeatButton.IsEnabled = due > 0;
 
         var selectedTrap = (TrapList.SelectedItem as TrapRow)?.Trap.Id;
-        var rows = AllTraps.Select(t => new TrapRow(t, t.Name,
+        var rows = FilteredTraps().Select(t => new TrapRow(t, t.Name,
             t.Own ? "Eigene" + (t.Opening.Length > 0 ? " · " + t.Opening : "") : t.Opening,
             t.Rating.ToString(),
             _progress.SolvedTraps.Contains(t.Id) ? "✓" : "")).ToList();
@@ -171,20 +204,57 @@ public partial class MainWindow : Window
         TrapList.SelectedItem = rows.FirstOrDefault(r => r.Trap.Id == selectedTrap) ?? rows.FirstOrDefault();
         OnTrapSelected(this, null!);
         RefreshThemes();
+        RefreshDaily();
+        RefreshPractice();
+        RefreshPlay();
         RefreshStats();
+    }
+
+    /// <summary>The traps that pass the colour and opening filter.</summary>
+    private List<TrapDefinition> FilteredTraps()
+    {
+        PieceColor? color = TrapColorWhite.IsChecked == true ? PieceColor.White : TrapColorBlack.IsChecked == true ? PieceColor.Black : null;
+        string? first = TrapOpenE4.IsChecked == true ? "e4" : TrapOpenD4.IsChecked == true ? "d4" : TrapOpenOther.IsChecked == true ? "" : null;
+        return AllTraps.Where(t =>
+        {
+            if (color != null && t.ToPuzzle().SolverColor != color) return false;
+            if (first == null) return true;
+            string move = San.Tokens(t.Setup).FirstOrDefault() ?? "";
+            return first.Length > 0 ? move == first : move is not ("e4" or "d4");
+        }).ToList();
+    }
+
+    private void OnTrapFilter(object sender, RoutedEventArgs e)
+    {
+        if (TrapList == null) return; // during start-up
+        RefreshMenu();
+    }
+
+    private void RefreshPractice()
+    {
+        string mode = RushMode;
+        RushRecordText.Text = _db == null ? "Braucht die Rätsel-Datenbank" : RecordText(_progress.RushBest, mode, "Rätsel");
+        string seconds = Coord10.IsChecked == true ? "10" : Coord20.IsChecked == true ? "20" : "15";
+        CoordRecordText.Text = RecordText(_progress.CoordinatesBest, seconds, "Treffer");
+        BlindRecordText.Text = _progress.BlindRounds == 0 ? "Noch nicht gespielt" : $"{_progress.BlindPerfect} von {_progress.BlindRounds} fehlerfrei";
+
+        static string RecordText(Dictionary<string, int> records, string key, string unit) =>
+            records.TryGetValue(key, out int best) ? $"Rekord: {best} {unit}" : "Noch kein Rekord";
     }
 
     private void OnTabChanged(object sender, RoutedEventArgs e)
     {
-        if (TacticsPage == null) return; // during start-up
+        if (TacticsPage == null || PlayPage == null) return; // during start-up
         TacticsPage.Visibility = TabTactics.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         TrapsPage.Visibility = TabTraps.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PracticePage.Visibility = TabPractice.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PlayPage.Visibility = TabPlay.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         StatsPage.Visibility = TabStats.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ShowPanel(FrameworkElement panel)
     {
-        foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel, SettingsPanel })
+        foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel, SettingsPanel, ExercisePanel, GamePanel })
             p.Visibility = p == panel ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -193,6 +263,15 @@ public partial class MainWindow : Window
         _generation++;
         _session = null;
         _editing = false;
+        _game = null;
+        _dailyPuzzleShown = null;
+        _showingWhy = false;
+        StopRush();
+        StopExerciseTimer();
+        Board.PickSquares = false;
+        Board.HidePieces = false;
+        Board.GoodSquare = null;
+        Board.ShowCoordinates = _progress.ShowCoordinates;
         Board.Interactive = null;
         Board.Arrow = null;
         Board.HintSquare = null;
@@ -257,6 +336,42 @@ public partial class MainWindow : Window
         AddLine($"Taktik-Wertung: {_progress.PuzzleRating}  ({_progress.PuzzlesPlayed} Rätsel gespielt)", 15, FontWeights.SemiBold);
         AddLine($"Fallen-Wertung: {_progress.TrapRating}  ({solvedTraps} von {traps} Fallen ohne Hilfe gelöst)", 15, FontWeights.SemiBold);
         AddLine($"Fehler zum Wiederholen: {_progress.Mistakes.Count}, davon fällig: {_progress.DueMistakes(DateTime.UtcNow).Count()}", 14, FontWeights.Normal);
+        AddLine("Wertungsverlauf Taktik", 18, FontWeights.SemiBold).Margin = new Thickness(0, 18, 0, 8);
+        StatsPanel.Children.Add(new Controls.RatingChart { Points = _progress.PuzzleHistory, Line = (Brush)FindResource("Accent") });
+        if (_progress.TrapHistory.Count >= 2)
+        {
+            AddLine("Wertungsverlauf Fallen", 18, FontWeights.SemiBold).Margin = new Thickness(0, 18, 0, 8);
+            StatsPanel.Children.Add(new Controls.RatingChart { Points = _progress.TrapHistory, Line = new SolidColorBrush(Color.FromRgb(0xE6, 0xB4, 0x3C)) });
+        }
+
+        AddLine("Rekorde", 18, FontWeights.SemiBold).Margin = new Thickness(0, 18, 0, 8);
+        string Best(Dictionary<string, int> d, string key) => d.TryGetValue(key, out int v) ? v.ToString() : "–";
+        AddLine($"Puzzle Rush: 3 Min {Best(_progress.RushBest, "3")} · 5 Min {Best(_progress.RushBest, "5")} · Überleben {Best(_progress.RushBest, "ueberleben")}", 14, FontWeights.Normal);
+        AddLine($"Koordinaten: 10 s {Best(_progress.CoordinatesBest, "10")} · 15 s {Best(_progress.CoordinatesBest, "15")} · 20 s {Best(_progress.CoordinatesBest, "20")}", 14, FontWeights.Normal);
+        AddLine($"Blind-Quiz: {_progress.BlindPerfect} von {_progress.BlindRounds} fehlerfrei", 14, FontWeights.Normal);
+        AddLine($"Längste Serie ohne Fehler: {_progress.BestCleanStreak} Rätsel · Tägliches Rätsel: {_progress.BestDailyStreak} Tage am Stück", 14, FontWeights.Normal);
+        int won = _progress.GamesWon.Values.Sum(), drawn = _progress.GamesDrawn.Values.Sum();
+        AddLine($"Partien gegen den Computer: {_progress.GamesPlayed} ({won} gewonnen, {drawn} remis{(_progress.BestWinLevel > 0 ? $", höchste geschlagene Stufe {_progress.BestWinLevel}" : "")})", 14, FontWeights.Normal);
+
+        int earned = Achievements.All.Count(a => _progress.Achievements.ContainsKey(a.Id));
+        AddLine($"Erfolge ({earned} von {Achievements.All.Count})", 18, FontWeights.SemiBold).Margin = new Thickness(0, 18, 0, 8);
+        foreach (var achievement in Achievements.All.OrderBy(a => _progress.Achievements.ContainsKey(a.Id) ? 0 : 1))
+        {
+            bool has = _progress.Achievements.TryGetValue(achievement.Id, out var when);
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 8), Opacity = has ? 1 : 0.55 };
+            var icon = new TextBlock { Text = has ? "🏆" : "🔒", FontSize = 18, Width = 30, VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(icon, Dock.Left);
+            var date = new TextBlock { Text = has ? when.ToLocalTime().ToString("dd.MM.yyyy") : "", Foreground = muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(date, Dock.Right);
+            var texts = new StackPanel();
+            texts.Children.Add(new TextBlock { Text = achievement.Name, FontWeight = FontWeights.SemiBold });
+            texts.Children.Add(new TextBlock { Text = achievement.Description, Foreground = muted, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            row.Children.Add(icon);
+            row.Children.Add(date);
+            row.Children.Add(texts);
+            StatsPanel.Children.Add(row);
+        }
+
         AddLine("Themen", 18, FontWeights.SemiBold).Margin = new Thickness(0, 18, 0, 8);
         var themes = _progress.Themes.Where(t => t.Value.Tried > 0).OrderByDescending(t => t.Value.Tried).ToList();
         if (themes.Count == 0) AddLine("Noch keine Rätsel gelöst.", 14, FontWeights.Normal).Foreground = muted;

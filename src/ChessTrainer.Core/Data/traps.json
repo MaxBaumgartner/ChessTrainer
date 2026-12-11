@@ -44,9 +44,9 @@
     "name": "Lasker-Falle",
     "opening": "Albins Gegengambit",
     "rating": 1400,
-    "setup": "1. d4 d5 2. c4 e5 3. dxe5 d4",
-    "blunder": "e3",
-    "solution": "Bb4+ Bd2 dxe3 Bxb4 exf2+ Ke2 fxg1=N+",
+    "setup": "1. d4 d5 2. c4 e5 3. dxe5 d4 4. e3 Bb4+ 5. Bd2 dxe3",
+    "blunder": "Bxb4",
+    "solution": "exf2+ Ke2 fxg1=N+",
     "description": "Nach 6.Lxb4?? schlägt der Bauer bis g1 durch und wird zum Springer – mit Schach! Eine Dame wäre schwächer, weil der Turm sie schlagen könnte."
   },
   {
@@ -77,16 +77,16 @@
     "setup": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5",
     "blunder": "Nxd5",
     "solution": "Nxf7 Kxf7 Qf3+ Ke6 Nc3",
-    "description": "Nach 5...Sxd5? opfert Weiß auf f7 und jagt den König in die Brettmitte. Besser ist 5...Sa5."
+    "description": "Nach 5...Sxd5? opfert Weiß auf f7 und jagt den König in die Brettmitte. Stockfish sieht Weiß dabei nur leicht vorn, aber am Brett ist der Angriff sehr schwer zu verteidigen. Besser ist 5...Sa5."
   },
   {
     "id": "englund",
     "name": "Englund-Gambit-Falle",
     "opening": "Englund-Gambit",
     "rating": 1000,
-    "setup": "1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7",
-    "blunder": "Bf4",
-    "solution": "Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#",
+    "setup": "1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2",
+    "blunder": "Bc3",
+    "solution": "Bb4 Qd2 Bxc3 Qxc3 Qc1#",
     "description": "Die Dame holt sich b2, und nach Lc3? fesselt Lb4 – am Ende setzt Dc1 auf der Grundreihe matt."
   },
   {
@@ -174,9 +174,9 @@
     "name": "Bauernraub im Damengambit",
     "opening": "Angenommenes Damengambit",
     "rating": 900,
-    "setup": "1. d4 d5 2. c4 dxc4 3. e3",
-    "blunder": "b5",
-    "solution": "a4 c6 axb5 cxb5 Qf3",
+    "setup": "1. d4 d5 2. c4 dxc4 3. e3 b5 4. a4 c6 5. axb5",
+    "blunder": "cxb5",
+    "solution": "Qf3",
     "description": "Wer den Gambitbauern mit b5 festhalten will, öffnet die Diagonale zum Turm a8. Df3 greift ihn an."
   },
   {
@@ -186,8 +186,8 @@
     "rating": 1600,
     "setup": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6 9. c3 Be7 10. Re1 O-O 11. Nd4",
     "blunder": "Qd7",
-    "solution": "Nxe6 fxe6 Rxe4 dxe4 Bxe6+",
-    "description": "Nach dem Abtausch auf e6 und dem Turmopfer auf e4 spießt Lxe6+ König und Dame auf."
+    "solution": "Nxe6 fxe6 Rxe4 dxe4 Qxd7",
+    "description": "Nach 11...Dd7?? tauscht Weiß auf e6 und opfert den Turm auf e4. Nimmt Schwarz mit dem d-Bauern, ist die d-Linie offen und Weiß schlägt die Dame auf d7."
   },
   {
     "id": "from",
@@ -198,5 +198,165 @@
     "blunder": "Nc3",
     "solution": "Qh4+ g3 Qxg3+ hxg3 Bxg3#",
     "description": "Ohne f-Bauern ist die Diagonale h4–e1 offen. Nach dem Damenopfer setzt der Läufer auf g3 matt. Weiß muss 4.Sf3 spielen."
+  },
+  {
+    "id": "magnus-smith",
+    "name": "Magnus-Smith-Falle",
+    "opening": "Sizilianisch (Sosin-Angriff)",
+    "rating": 1300,
+    "setup": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Bc4 g6 7. Nxc6 bxc6 8. e5",
+    "blunder": "dxe5",
+    "solution": "Bxf7+ Kxf7 Qxd8",
+    "description": "Nach 8.e5 darf Schwarz den Bauern nicht mit dem d-Bauern nehmen: Die d-Linie öffnet sich, Lxf7+ lenkt den König ab und die Dame auf d8 fällt. Richtig ist 8...Sg4 oder 8...dxe5 vermeiden."
+  },
+  {
+    "id": "owen",
+    "name": "Owen-Falle",
+    "opening": "Owen-Verteidigung (1.e4 b6)",
+    "rating": 1200,
+    "setup": "1. e4 b6 2. d4 Bb7 3. Bd3 f5 4. exf5 Bxg2 5. Qh5+ g6 6. fxg6",
+    "blunder": "Nf6",
+    "solution": "gxh7+ Nxh5 Bg6#",
+    "description": "Schwarz hat mit f5 und Lxg2 die Königsseite geöffnet. Nach 6...Sf6?? schlägt Weiß mit Schach auf h7, und nach Sxh5 setzt der Läufer auf g6 matt. Besser 6...Lg7."
+  },
+  {
+    "id": "hollaendisch-turm",
+    "name": "Holländische Turmfalle",
+    "opening": "Holländisch (1.d4 f5)",
+    "rating": 1000,
+    "setup": "1. d4 f5 2. Bg5 h6 3. Bh4 g5 4. Bg3 f4 5. e3 h5 6. Bd3",
+    "blunder": "Rh6",
+    "solution": "Qxh5+ Rxh5 Bg6#",
+    "description": "Schwarz hat seinen König mit f-, g- und h-Bauern entblößt. Nach 6...Th6?? opfert Weiß die Dame auf h5 und Lg6 ist matt, weil f7 nicht mehr zu decken ist."
+  },
+  {
+    "id": "milner-barry",
+    "name": "Damenfang im Franzosen",
+    "opening": "Französisch (Vorstoß)",
+    "rating": 1300,
+    "setup": "1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 cxd4 7. cxd4 Nxd4 8. Nxd4",
+    "blunder": "Qxd4",
+    "solution": "Bb5+ Bd7 Qxd4",
+    "description": "Der Bauer d4 ist vergiftet: Nach 8...Dxd4?? gibt Lb5+ Schach und öffnet gleichzeitig die d-Linie für die weiße Dame (Abzugsangriff). Schwarz verliert die Dame."
+  },
+  {
+    "id": "philidor-ngf6",
+    "name": "Philidor-Falle",
+    "opening": "Philidor-Verteidigung",
+    "rating": 1200,
+    "setup": "1. e4 e5 2. Nf3 d6 3. d4 Nd7 4. Bc4",
+    "blunder": "Ngf6",
+    "solution": "dxe5 Nxe5 Nxe5 dxe5 Bxf7+ Kxf7 Qxd8",
+    "description": "Mit 4...Sgf6? lässt Schwarz zu, dass sich die d-Linie öffnet. Nach den Abtäuschen auf e5 schlägt Lxf7+ den König weg und die Dame auf d8 geht verloren. Richtig ist 4...c6."
+  },
+  {
+    "id": "morra-e5",
+    "name": "Morra-Gambit: Durchbruch e5",
+    "opening": "Sizilianisch (Morra-Gambit)",
+    "rating": 1300,
+    "setup": "1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 d6 6. Bc4 Nf6 7. e5",
+    "blunder": "Nxe5",
+    "solution": "Nxe5 dxe5 Bxf7+ Kxf7 Qxd8",
+    "description": "Nach 7.e5 darf Schwarz nicht zweimal auf e5 schlagen: Die d-Linie ist offen, Lxf7+ lenkt den König ab und Weiß gewinnt die Dame. Richtig ist 7...dxe5 8.Dxd8+ Sxd8 oder 7...Sg4."
+  },
+  {
+    "id": "halosar",
+    "name": "Halosar-Falle",
+    "opening": "Blackmar-Diemer-Gambit",
+    "rating": 1400,
+    "setup": "1. d4 d5 2. e4 dxe4 3. Nc3 Nf6 4. f3 exf3 5. Qxf3 Qxd4 6. Be3 Qb4 7. O-O-O Bg4 8. Nb5",
+    "blunder": "Bxf3",
+    "solution": "Nxc7#",
+    "description": "Schwarz hat zwei Bauern genommen und will jetzt auch die Dame. Doch nach 8...Lxf3?? ist Sxc7 matt: Der Turm auf d1 hält d7 und d8, der König hat kein Feld."
+  },
+  {
+    "id": "spanisch-bird",
+    "name": "Bird-Falle im Spanier",
+    "opening": "Spanisch (Bird-Verteidigung)",
+    "rating": 1100,
+    "setup": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nd4",
+    "blunder": "Nxe5",
+    "solution": "Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#",
+    "description": "Wie beim Blackburne-Shilling-Gambit: Der Bauer e5 ist vergiftet. Dg5 greift g2 an, Weiß verliert die Rochade, und am Ende setzt der Springer auf f3 matt, weil der Läufer auf e2 gefesselt ist."
+  },
+  {
+    "id": "nd2-ne3",
+    "name": "Springerspieß auf e3",
+    "opening": "Damenbauernspiel (Budapester Gambit)",
+    "rating": 1100,
+    "setup": "1. d4 Nf6 2. Nd2 e5 3. dxe5 Ng4",
+    "blunder": "h3",
+    "solution": "Ne3 fxe3 Qh4+ g3 Qxg3#",
+    "description": "Nach 4.h3?? springt der Springer nach e3 und greift die Dame an. Schlägt Weiß mit dem f-Bauern, ist die Diagonale h4–e1 offen: Dh4+ und Dxg3 matt."
+  },
+  {
+    "id": "koenigsgambit-lc5",
+    "name": "Königsgambit: Dh4+ gegen fxe5",
+    "opening": "Abgelehntes Königsgambit",
+    "rating": 900,
+    "setup": "1. e4 e5 2. f4 Bc5",
+    "blunder": "fxe5",
+    "solution": "Qh4+ g3 Qxe4+ Qe2 Qxh1",
+    "description": "Der Läufer auf c5 verhindert die kurze Rochade. Nach 3.fxe5?? gibt Dh4+ Schach, nimmt e4 mit Schach und frisst den Turm auf h1. (3.Ke2 Dxe4 wäre sogar matt.)"
+  },
+  {
+    "id": "df3-matt",
+    "name": "Schäfermatt mit Df3",
+    "opening": "Königsbauer (Läuferspiel)",
+    "rating": 450,
+    "setup": "1. e4 e5 2. Bc4 Nc6 3. Qf3",
+    "blunder": "Nd4",
+    "solution": "Qxf7#",
+    "description": "Dame und Läufer zielen auf f7. Der Angriff 3...Sd4?? auf die Dame übersieht, dass Dxf7 sofort matt ist. Richtig ist 3...Sf6."
+  },
+  {
+    "id": "wiener-nb5",
+    "name": "Wiener Falle auf f7",
+    "opening": "Wiener Partie",
+    "rating": 1100,
+    "setup": "1. e4 e5 2. Nc3 Nf6 3. Bc4 Nxe4 4. Qh5 Nd6 5. Bb3 Nc6 6. Nb5",
+    "blunder": "Nxb5",
+    "solution": "Qxf7#",
+    "description": "Der Springer auf d6 ist der einzige Verteidiger von f7. Schlägt er 6...Sxb5??, setzt Dxf7 matt. Richtig ist 6...g6."
+  },
+  {
+    "id": "lettisch-h8",
+    "name": "Lettisches Turmmahl",
+    "opening": "Lettisches Gambit",
+    "rating": 1100,
+    "setup": "1. e4 e5 2. Nf3 f5 3. Nxe5 Nc6 4. Qh5+ g6 5. Nxg6",
+    "blunder": "hxg6",
+    "solution": "Qxh8",
+    "description": "Nimmt Schwarz den Springer auf g6 mit dem h-Bauern, ist die h-Linie offen und die Dame frisst den Turm auf h8. Richtig ist 5...Sf6."
+  },
+  {
+    "id": "drache-sg4",
+    "name": "Springerausflug im Drachen",
+    "opening": "Sizilianisch (Drachenvariante)",
+    "rating": 1300,
+    "setup": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3",
+    "blunder": "Ng4",
+    "solution": "Bb5+ Bd7 Qxg4",
+    "description": "6...Sg4? greift den Läufer e3 an, aber Lb5+ zwingt Schwarz zum Blocken – und danach nimmt die Dame den ungedeckten Springer auf g4."
+  },
+  {
+    "id": "morra-dxe5",
+    "name": "Morra-Gambit: Lxf7+",
+    "opening": "Sizilianisch (Morra-Gambit)",
+    "rating": 1200,
+    "setup": "1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 d6 5. Bc4 Nf6 6. e5",
+    "blunder": "dxe5",
+    "solution": "Bxf7+ Kxf7 Qxd8",
+    "description": "Nach 6...dxe5?? ist die d-Linie offen: Lxf7+ lenkt den König ab und Weiß gewinnt die Dame. Richtig ist 6...Sg4 oder 6...dxe5 zu vermeiden."
+  },
+  {
+    "id": "marshall-russisch",
+    "name": "Marshall-Falle",
+    "opening": "Russisch (Petrow)",
+    "rating": 1800,
+    "setup": "1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Bd6 7. O-O O-O 8. c4 Bg4 9. cxd5 f5",
+    "blunder": "Re1",
+    "solution": "Bxh2+ Kxh2 Nxf2 Qe2 Nxd3 Qxd3 Bxf3 Qxf3 Qh4+ Kg1 Qxe1+",
+    "description": "Nach 10.Te1?? opfert Schwarz auf h2 und f2. Am Ende gibt Dh4+ Schach und die Dame nimmt den Turm auf e1 – Schwarz hat eine Qualität und Angriff mehr."
   }
 ]

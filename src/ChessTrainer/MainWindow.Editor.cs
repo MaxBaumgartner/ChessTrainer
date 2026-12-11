@@ -102,6 +102,9 @@ public partial class MainWindow
             var trap = Traps.FromPlayedLine(TrapNameBox.Text, TrapOpeningBox.Text, TrapDescriptionBox.Text, sans, mistake);
             _ownTraps.Add(trap);
             Traps.SaveOwn(App.OwnTrapsPath, _ownTraps);
+            _progress.OwnTrapsCreated++;
+            SaveProgress();
+            CheckAchievements();
             OnBackToMenu(sender, e);
             TabTraps.IsChecked = true;
             TrapList.SelectedItem = ((IEnumerable<TrapRow>)TrapList.ItemsSource).FirstOrDefault(r => r.Trap == trap);

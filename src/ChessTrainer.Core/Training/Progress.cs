@@ -22,6 +22,9 @@ public sealed class MistakeEntry
     public Puzzle? Puzzle { get; set; }
 }
 
+/// <summary>One point of the rating chart.</summary>
+public sealed record RatingPoint(DateTime Utc, int Rating);
+
 /// <summary>Everything the app remembers about the player: ratings, theme scores, mistakes to repeat.</summary>
 public sealed class Progress
 {
@@ -34,6 +37,34 @@ public sealed class Progress
     public Dictionary<string, ThemeScore> Themes { get; set; } = new(StringComparer.Ordinal);
     public List<MistakeEntry> Mistakes { get; set; } = [];
     public HashSet<string> SolvedTraps { get; set; } = new(StringComparer.Ordinal);
+
+    // History for the chart (newest last, capped).
+    public List<RatingPoint> PuzzleHistory { get; set; } = [];
+    public List<RatingPoint> TrapHistory { get; set; } = [];
+
+    // Streaks and records.
+    public int CleanStreak { get; set; }
+    public int BestCleanStreak { get; set; }
+    public int CleanSolves { get; set; }
+    public Dictionary<string, int> RushBest { get; set; } = new(StringComparer.Ordinal);
+    public Dictionary<string, int> CoordinatesBest { get; set; } = new(StringComparer.Ordinal);
+    public int BlindRounds { get; set; }
+    public int BlindPerfect { get; set; }
+    /// <summary>Games won against the computer, per level.</summary>
+    public Dictionary<int, int> GamesWon { get; set; } = [];
+    public Dictionary<int, int> GamesDrawn { get; set; } = [];
+    public int GamesPlayed { get; set; }
+    /// <summary>Endgames solved: id → fewest moves.</summary>
+    public Dictionary<string, int> EndgamesSolved { get; set; } = new(StringComparer.Ordinal);
+    public int OwnTrapsCreated { get; set; }
+    public Dictionary<string, DateTime> Achievements { get; set; } = new(StringComparer.Ordinal);
+
+    // Daily puzzle.
+    public string? DailyDate { get; set; }
+    public Puzzle? DailyPuzzle { get; set; }
+    public string? LastDailySolved { get; set; }
+    public int DailyStreakCount { get; set; }
+    public int BestDailyStreak { get; set; }
 
     // Settings kept with the progress.
     public bool Sound { get; set; } = true;
@@ -64,7 +95,15 @@ public sealed class Progress
         {
             PuzzleRating = Math.Max(100, rating + change);
             PuzzlesPlayed++;
+            if (score >= 1)
+            {
+                CleanSolves++;
+                CleanStreak++;
+                BestCleanStreak = Math.Max(BestCleanStreak, CleanStreak);
+            }
+            else CleanStreak = 0;
         }
+        AddPoint(trap ? TrapHistory : PuzzleHistory, new RatingPoint(nowUtc, trap ? TrapRating : PuzzleRating));
         foreach (string theme in puzzle.Themes)
         {
             if (!Themes.TryGetValue(theme, out var stats)) Themes[theme] = stats = new ThemeScore();
@@ -80,6 +119,53 @@ public sealed class Progress
         double expected = 1 / (1 + Math.Pow(10, (puzzle - player) / 400.0));
         return (int)Math.Round(k * (score - expected));
     }
+
+    private const int HistoryLimit = 2000;
+
+    private static void AddPoint(List<RatingPoint> history, RatingPoint point)
+    {
+        history.Add(point);
+        if (history.Count > HistoryLimit) history.RemoveRange(0, history.Count - HistoryLimit);
+    }
+
+    /// <summary>Keeps the best score of a mode; true when it is a new record.</summary>
+    public static bool Best(Dictionary<string, int> records, string key, int score)
+    {
+        if (score <= 0 || records.TryGetValue(key, out int best) && best >= score) return false;
+        records[key] = score;
+        return true;
+    }
+
+    public void RecordGame(int level, double result)
+    {
+        GamesPlayed++;
+        var table = result >= 1 ? GamesWon : result > 0 ? GamesDrawn : null;
+        if (table != null) table[level] = table.GetValueOrDefault(level) + 1;
+    }
+
+    /// <summary>The highest level beaten, 0 when none.</summary>
+    public int BestWinLevel => GamesWon.Where(g => g.Value > 0).Select(g => g.Key).DefaultIfEmpty(0).Max();
+
+    #region Daily puzzle
+
+    public static string Day(DateTime local) => local.ToString("yyyy-MM-dd");
+
+    /// <summary>The streak as it stands today: kept when the last daily was solved today or yesterday.</summary>
+    public int DailyStreak(DateTime today) =>
+        LastDailySolved == Day(today) || LastDailySolved == Day(today.AddDays(-1)) ? DailyStreakCount : 0;
+
+    public bool DailySolvedToday(DateTime today) => LastDailySolved == Day(today);
+
+    /// <summary>Counts today's daily as solved (once per day).</summary>
+    public void SolveDaily(DateTime today)
+    {
+        if (DailySolvedToday(today)) return;
+        DailyStreakCount = LastDailySolved == Day(today.AddDays(-1)) ? DailyStreakCount + 1 : 1;
+        BestDailyStreak = Math.Max(BestDailyStreak, DailyStreakCount);
+        LastDailySolved = Day(today);
+    }
+
+    #endregion
 
     /// <summary>Mistakes whose time has come, oldest first.</summary>
     public IEnumerable<MistakeEntry> DueMistakes(DateTime nowUtc) =>

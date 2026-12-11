@@ -68,7 +68,7 @@ public partial class MainWindow
     private void OnPlayTrap(object sender, RoutedEventArgs e)
     {
         if (TrapList.SelectedItem is not TrapRow row) return;
-        var traps = AllTraps.ToList();
+        var traps = FilteredTraps();
         int index = traps.IndexOf(row.Trap);
         Puzzle? Next()
         {
@@ -90,13 +90,23 @@ public partial class MainWindow
 
     private void OnRetry(object sender, RoutedEventArgs e)
     {
+        if (_rush is { Over: true } rush)
+        {
+            StartRush(rush.Mode);
+            return;
+        }
         if (_session == null) return;
         StartPuzzle(_session.Puzzle, _nextPuzzle, _nextLabel, practiceOnly: true);
     }
 
     private void OnNext(object sender, RoutedEventArgs e)
     {
-        var next = _nextPuzzle?.Invoke();
+        if (_nextPuzzle == null)
+        {
+            OnBackToMenu(sender, e);
+            return;
+        }
+        var next = _nextPuzzle.Invoke();
         if (next == null)
         {
             OnBackToMenu(sender, e);
@@ -117,7 +127,13 @@ public partial class MainWindow
         _ratingLine = null;
         _nextPuzzle = next;
         _nextLabel = nextLabel;
+        _wrongBefore = null;
+        _wrongMove = null;
+        _showingWhy = false;
+        WhyButton.Content = "Warum war mein Zug falsch?";
+        if (_rush == null && _dailyPuzzleShown != null && puzzle.Id != _dailyPuzzleShown.Id) _dailyPuzzleShown = null;
         ShowPanel(TrainPanel);
+        RushBar.Visibility = _rush != null ? Visibility.Visible : Visibility.Collapsed;
         Board.Interactive = null;
         Board.Arrow = null;
         Board.HintSquare = null;
@@ -131,6 +147,16 @@ public partial class MainWindow
         {
             TrainTitle.Text = trap.Name;
             TrainSubtitle.Text = (trap.Own ? "Eigene Falle" : "Eröffnungsfalle") + (trap.Opening.Length > 0 ? " · " + trap.Opening : "");
+        }
+        else if (_rush is { } rush)
+        {
+            TrainTitle.Text = "Puzzle Rush";
+            TrainSubtitle.Text = $"{rush.ModeName} · Rätsel {rush.Solved + rush.Strikes + 1} · Wertung um {Rush.Band(rush.Solved).Min + 60}";
+        }
+        else if (_dailyPuzzleShown?.Id == puzzle.Id)
+        {
+            TrainTitle.Text = "Tägliches Rätsel";
+            TrainSubtitle.Text = practiceOnly ? "Heute schon gelöst – das zählt nur als Übung." : "Löse es, damit deine Serie weiterläuft.";
         }
         else
         {
@@ -170,7 +196,7 @@ public partial class MainWindow
             _listPrefix = [];
             Board.Show(_listStart);
             MoveListText.Text = "";
-            if (!await Wait(700, generation)) return;
+            if (!await Wait(_rush != null ? 350 : 700, generation)) return;
         }
 
         var before = _session.Position;
@@ -193,13 +219,25 @@ public partial class MainWindow
             EditorMove(move);
             return;
         }
+        if (_game != null && GamePanel.Visibility == Visibility.Visible)
+        {
+            GameMove(move);
+            return;
+        }
         if (_session is not { } session) return;
         int generation = _generation;
         var before = session.Position;
         var verdict = session.TryMove(move);
         switch (verdict)
         {
+            case MoveVerdict.Wrong when _rush != null:
+                Board.Show(session.Position);
+                RushWrong(move);
+                break;
+
             case MoveVerdict.Wrong:
+                _wrongBefore = before;
+                _wrongMove = move;
                 Board.Show(session.Position);
                 Board.WrongSquare = move.To;
                 Sounds.Play(Sfx.Wrong);
@@ -232,7 +270,8 @@ public partial class MainWindow
             case MoveVerdict.Solved:
                 ClearHints();
                 ShowMove(before, move);
-                Done();
+                if (_rush != null) RushSolved();
+                else Done();
                 break;
 
             default:
@@ -291,7 +330,7 @@ public partial class MainWindow
             : session.Failed ? "Gelöst – aber mit Fehler"
             : session.Help != HelpLevel.None ? "Gelöst – mit Tipp"
             : "Gelöst!";
-        SetStatus(title, RatingSuffix().TrimStart(), clean);
+        SetStatus(title, (RatingSuffix() + DailyDone(session)).TrimStart(), clean);
 
         var puzzle = session.Puzzle;
         var trap = TrapOf(puzzle);
@@ -318,6 +357,7 @@ public partial class MainWindow
         int change = _progress.Record(session.Puzzle, session.Score, DateTime.UtcNow);
         _ratingLine = $"{(trap ? "Fallen" : "Taktik")}-Wertung {before} → {before + change} ({(change >= 0 ? "+" : "")}{change})";
         SaveProgress();
+        CheckAchievements();
     }
 
     private string RatingSuffix() => _ratingLine == null ? "" : "\n" + _ratingLine;
@@ -360,7 +400,20 @@ public partial class MainWindow
     private void UpdateButtons()
     {
         var session = _session;
-        bool turn = session is { IsSolversTurn: true };
+        bool rush = _rush != null;
+        var helpVisibility = rush ? Visibility.Collapsed : Visibility.Visible;
+        HelpButtons.Visibility = helpVisibility;
+        DeductionText.Visibility = helpVisibility;
+        NextButton.Visibility = helpVisibility;
+        WhyButton.Visibility = !rush && _wrongMove != null && EngineInstalled ? Visibility.Visible : Visibility.Collapsed;
+        if (rush)
+        {
+            RetryButton.IsEnabled = _rush!.Over;
+            RetryButton.Content = "Neuer Rush";
+            return;
+        }
+        RetryButton.Content = "Nochmal";
+        bool turn = session is { IsSolversTurn: true } && !_showingWhy;
         HintButton.IsEnabled = turn && _hintStep < 2;
         HintButton.Content = _hintStep == 0 ? "Tipp: Figur" : "Tipp: Zug";
         SolutionButton.IsEnabled = turn;

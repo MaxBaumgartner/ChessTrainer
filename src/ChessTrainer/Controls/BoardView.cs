@@ -17,6 +17,7 @@ public sealed class BoardView : FrameworkElement
     private static readonly Brush SelectedTint = Frozen(Color.FromArgb(0x90, 0xF6, 0xF6, 0x69));
     private static readonly Brush HintTint = Frozen(Color.FromArgb(0xA0, 0x5B, 0xB5, 0xF0));
     private static readonly Brush WrongTint = Frozen(Color.FromArgb(0xA0, 0xE0, 0x4C, 0x4C));
+    private static readonly Brush GoodTint = Frozen(Color.FromArgb(0xA0, 0x6C, 0xB8, 0x3C));
     private static readonly Brush CheckTint = Frozen(Color.FromArgb(0xB0, 0xE0, 0x3C, 0x3C));
     private static readonly Brush TargetDot = Frozen(Color.FromArgb(0x30, 0, 0, 0));
     private static readonly Typeface CoordFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
@@ -42,7 +43,17 @@ public sealed class BoardView : FrameworkElement
     /// <summary>The player chose a move (with the promotion piece already picked).</summary>
     public event Action<Move>? MoveRequested;
 
+    /// <summary>A square was clicked while <see cref="PickSquares"/> is on (coordinate and blind training).</summary>
+    public event Action<int>? SquareClicked;
+
     public Position Position => _position;
+
+    /// <summary>Clicks pick squares instead of moving pieces.</summary>
+    public bool PickSquares { get; set; }
+    /// <summary>Draws no pieces (blind training).</summary>
+    public bool HidePieces { get; set { field = value; InvalidateVisual(); } }
+    /// <summary>A square marked as right (green).</summary>
+    public int? GoodSquare { get; set { field = value; InvalidateVisual(); } }
 
     public PieceStyle Pieces { get; set { field = value; InvalidateVisual(); } } = PieceStyles.All[0];
     public BoardTheme Theme { get; set { field = value; InvalidateVisual(); } } = BoardThemes.All[0];
@@ -138,6 +149,7 @@ public sealed class BoardView : FrameworkElement
             if (sq == _selected) dc.DrawRectangle(SelectedTint, null, rect);
             if (sq == HintSquare) dc.DrawRectangle(HintTint, null, rect);
             if (sq == WrongSquare) dc.DrawRectangle(WrongTint, null, rect);
+            if (sq == GoodSquare) dc.DrawRectangle(GoodTint, null, rect);
             if (sq == checkedKing)
                 dc.DrawEllipse(new RadialGradientBrush(Color.FromArgb(0xE0, 0xFF, 0x30, 0x30), Colors.Transparent),
                     null, new Point(rect.X + s / 2, rect.Y + s / 2), s * 0.55, s * 0.55);
@@ -147,7 +159,7 @@ public sealed class BoardView : FrameworkElement
         for (int sq = 0; sq < 64; sq++)
         {
             var piece = _position[sq];
-            if (piece.IsNone) continue;
+            if (piece.IsNone || HidePieces) continue;
             if (_dragging && sq == _dragFrom) continue;
             if (_anim is { } a && sq == a.To) continue;
             DrawPiece(dc, piece, SquareRect(sq));
@@ -228,6 +240,12 @@ public sealed class BoardView : FrameworkElement
     {
         base.OnMouseLeftButtonDown(e);
         Focus();
+        if (PickSquares)
+        {
+            int picked = SquareAt(e.GetPosition(this));
+            if (picked >= 0) SquareClicked?.Invoke(picked);
+            return;
+        }
         if (Interactive is not { } side || _anim != null) return;
         int sq = SquareAt(e.GetPosition(this));
         if (sq < 0) return;

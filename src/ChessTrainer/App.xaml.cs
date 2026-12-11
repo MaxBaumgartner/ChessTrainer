@@ -12,6 +12,8 @@ public partial class App : Application
     public static string ProgressPath => Path.Combine(DataDir, "fortschritt.json");
     public static string OwnTrapsPath => Path.Combine(DataDir, "eigene-fallen.json");
     public static string PuzzlePath => Path.Combine(DataDir, "raetsel.bin");
+    /// <summary>Stockfish, downloaded on request (GPLv3, not part of this program).</summary>
+    public static string EngineDir => Path.Combine(DataDir, "stockfish");
 
     protected override void OnStartup(StartupEventArgs e)
     {

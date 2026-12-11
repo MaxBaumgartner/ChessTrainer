@@ -3,11 +3,15 @@
 Eine Windows-App zum Schach-Üben – offline, ohne Online-Partien.
 
 - **Taktik-Rätsel** aus der freien Lichess-Rätseldatenbank: Themen auswählen (Gabel, Fesselung, Matt in 2 …), Wertungsbereich festlegen, eigene Rätsel-Wertung.
-- **Eröffnungsfallen** als Rätsel: Die Eröffnung wird vorgespielt, der Gegner macht den typischen Fehler, du findest die Strafe. 20 bekannte Fallen für Weiß und Schwarz sind dabei (Légal-Matt, Lasker-Falle, Elefantenfalle, Arche-Noah-Falle, Fried Liver …).
+- **Tägliches Rätsel** mit Serie (🔥 Tage am Stück).
+- **Eröffnungsfallen** als Rätsel: Die Eröffnung wird vorgespielt, der Gegner macht den typischen Fehler, du findest die Strafe. 36 bekannte Fallen für Weiß und Schwarz (Légal-Matt, Lasker-Falle, Elefantenfalle, Arche-Noah-Falle, Halosar-Falle, Magnus-Smith-Falle, Marshall-Falle …), filterbar nach Farbe und Eröffnung (1.e4, 1.d4, andere). Jede Falle ist mit Stockfish geprüft: Der Fehler kostet wirklich etwas, und jeder Zug der Lösung ist einer der besten.
 - **Eigene Fallen**: Züge auf dem Brett spielen, den Fehler markieren, speichern.
 - **Tipps mit Abzug**: Erst die Figur, dann der Zug. Mit Tipp zählt ein Rätsel nur halb bzw. ein Viertel, die Lösung zählt als Fehler.
 - **Aussehen**: 28 Figurensätze – 9 eigene (Standard, Zeitung, Holz, Metall, Glas, Neon, 8-Bit, Buchstaben, Blind) und 19 freie Sätze von Lichess (CBurnett, Merida, California, …) und 14 Bretter (Grün, Braun, Holz, Walnuss, Marmor, Metall, Eismeer, Ozean, Himmel, Lila, Rosa, Nacht, Zeitung, 8-Bit), Koordinaten und Zug-Punkte abschaltbar.
-- **Fortschritt**: Wertung für Taktik und Fallen, Prozent gelöst pro Thema, falsch gelöste Rätsel kommen nach 1, 3, 7, 14 und 30 Tagen wieder.
+- **Üben**: Puzzle Rush (3 Minuten, 5 Minuten oder Überleben – immer schwerer, drei Fehler und Schluss), Koordinaten-Training (10, 15 oder 20 Sekunden) und Blind-Quiz (Stellung merken, dann „Wo steht der schwarze König?“).
+- **Spielen gegen Stockfish**: 8 Stufen von Anfänger (≈ 500) bis volle Stärke, Zug zurück und Tipp. Endspiele gegen die volle Stärke: Dame, Turm, zwei Türme, zwei Läufer, Bauer zur Dame.
+- **„Warum war mein Zug falsch?“**: Nach einem Fehler im Rätsel zeigt Stockfish die Widerlegung.
+- **Fortschritt**: Wertung für Taktik und Fallen mit Verlaufskurve, Prozent gelöst pro Thema, Rekorde, 27 Erfolge. Falsch gelöste Rätsel kommen nach 1, 3, 7, 14 und 30 Tagen wieder.
 
 ## Bauen
 
@@ -17,10 +21,11 @@ dotnet test
 dotnet run --project src/ChessTrainer
 ```
 
-Braucht das .NET 10 SDK. Daten (Fortschritt, eigene Fallen, Rätsel) liegen unter `%LOCALAPPDATA%\ChessTrainer`.
+Braucht das .NET 10 SDK. Daten (Fortschritt, eigene Fallen, Rätsel, Stockfish) liegen unter `%LOCALAPPDATA%\ChessTrainer`.
 
 ## Quellen
 
 - Rätsel: [Lichess-Rätseldatenbank](https://database.lichess.org/#puzzles), CC0.
+- Engine: [Stockfish](https://stockfishchess.org/), GPLv3 – wird auf Wunsch in der App von den offiziellen GitHub-Releases geladen und ist nicht Teil dieses Repos. Die App spricht mit ihr nur über das UCI-Protokoll (eigener Prozess).
 - Lichess-Figurensätze: Urheber und Lizenzen in [LIZENZEN.md](LIZENZEN.md).
 - Eigene Figuren und Bretter: im Code gezeichnet (Schriftart *Segoe UI Symbol* aus Windows, eigene 8-Bit-Figuren, Holz/Marmor/Metall aus Rauschen), keine Bilddateien.

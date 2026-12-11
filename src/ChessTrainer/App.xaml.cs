@@ -62,7 +62,7 @@ public partial class App : Application
                 Dispatcher.BeginInvoke(() =>
                 {
                     if (MainWindow is not { } w) return;
-                    if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+                    if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Maximized;
                     w.Show();
                     w.Activate();
                     w.Topmost = true;
@@ -79,6 +79,7 @@ public partial class App : Application
     /// </summary>
     private static async void Snapshot(MainWindow window, string path, string[] actions)
     {
+        window.WindowState = WindowState.Normal; // the real window starts maximized; snapshots stay off-screen
         window.WindowStartupLocation = WindowStartupLocation.Manual;
         window.Left = -30000;
         window.ShowActivated = false;

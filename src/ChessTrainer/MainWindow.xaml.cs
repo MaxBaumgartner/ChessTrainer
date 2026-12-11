@@ -55,6 +55,7 @@ public partial class MainWindow : Window
             await DisposeEngineAsync();
         };
         RefreshMenu();
+        if (_progress.ChosenOpenings == null) ShowOnboarding(first: true);
     }
 
     private IEnumerable<TrapDefinition> AllTraps => Traps.BuiltIn.OrderBy(t => t.Rating).Concat(_ownTraps);
@@ -137,6 +138,18 @@ public partial class MainWindow : Window
     internal void RunSnapshotAction(string action)
     {
         if (action == "tab:traps") TabTraps.IsChecked = true;
+        else if (action == "tab:openings") TabOpenings.IsChecked = true;
+        else if (action == "onboard") ShowOnboarding(first: true);
+        else if (action.StartsWith("preview:")) PreviewOpening(Openings.All.First(o => o.Id == action[8..]));
+        else if (action.StartsWith("choose:"))
+        {
+            _progress.ChosenOpenings = [.. action[7..].Split(',')];
+            OnBackToMenu(this, new RoutedEventArgs());
+        }
+        else if (action.StartsWith("opening:")) StartOpening(Openings.All.First(o => o.Id == action[8..]));
+        else if (action == "openinghint") OnOpeningHint(this, new RoutedEventArgs());
+        else if (action.StartsWith("move:") && _opening is { } os) OpeningMove(San.Parse(os.Position, action[5..]));
+        else if (action == "mine") TrapOpenMine.IsChecked = true;
         else if (action == "tab:practice") TabPractice.IsChecked = true;
         else if (action == "tab:play") TabPlay.IsChecked = true;
         else if (action == "rush") OnStartRush(this, new RoutedEventArgs());
@@ -207,6 +220,7 @@ public partial class MainWindow : Window
         RefreshDaily();
         RefreshPractice();
         RefreshPlay();
+        RefreshOpenings();
         RefreshStats();
     }
 
@@ -214,6 +228,11 @@ public partial class MainWindow : Window
     private List<TrapDefinition> FilteredTraps()
     {
         PieceColor? color = TrapColorWhite.IsChecked == true ? PieceColor.White : TrapColorBlack.IsChecked == true ? PieceColor.Black : null;
+        if (TrapOpenMine.IsChecked == true)
+        {
+            var mine = ChosenOpenings;
+            return AllTraps.Where(t => (color == null || t.ToPuzzle().SolverColor == color) && mine.Any(o => o.Contains(t))).ToList();
+        }
         string? first = TrapOpenE4.IsChecked == true ? "e4" : TrapOpenD4.IsChecked == true ? "d4" : TrapOpenOther.IsChecked == true ? "" : null;
         return AllTraps.Where(t =>
         {
@@ -245,6 +264,7 @@ public partial class MainWindow : Window
     private void OnTabChanged(object sender, RoutedEventArgs e)
     {
         if (TacticsPage == null || PlayPage == null) return; // during start-up
+        OpeningsPage.Visibility = TabOpenings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         TacticsPage.Visibility = TabTactics.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         TrapsPage.Visibility = TabTraps.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PracticePage.Visibility = TabPractice.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -254,7 +274,7 @@ public partial class MainWindow : Window
 
     private void ShowPanel(FrameworkElement panel)
     {
-        foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel, SettingsPanel, ExercisePanel, GamePanel })
+        foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel, SettingsPanel, ExercisePanel, GamePanel, OpeningPanel, OnboardPanel })
             p.Visibility = p == panel ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -264,6 +284,7 @@ public partial class MainWindow : Window
         _session = null;
         _editing = false;
         _game = null;
+        _opening = null;
         _dailyPuzzleShown = null;
         _showingWhy = false;
         StopRush();
@@ -335,6 +356,8 @@ public partial class MainWindow : Window
         int solvedTraps = AllTraps.Count(t => _progress.SolvedTraps.Contains(t.Id));
         AddLine($"Taktik-Wertung: {_progress.PuzzleRating}  ({_progress.PuzzlesPlayed} Rätsel gespielt)", 15, FontWeights.SemiBold);
         AddLine($"Fallen-Wertung: {_progress.TrapRating}  ({solvedTraps} von {traps} Fallen ohne Hilfe gelöst)", 15, FontWeights.SemiBold);
+        var chosenOpenings = ChosenOpenings;
+        AddLine($"Eröffnungen: {chosenOpenings.Count(o => _progress.OpeningLearned(o.Id))} von {chosenOpenings.Count} ausgewählten gelernt ({_progress.OpeningsPracticed}-mal geübt)", 15, FontWeights.SemiBold);
         AddLine($"Fehler zum Wiederholen: {_progress.Mistakes.Count}, davon fällig: {_progress.DueMistakes(DateTime.UtcNow).Count()}", 14, FontWeights.Normal);
         AddLine("Wertungsverlauf Taktik", 18, FontWeights.SemiBold).Margin = new Thickness(0, 18, 0, 8);
         StatsPanel.Children.Add(new Controls.RatingChart { Points = _progress.PuzzleHistory, Line = (Brush)FindResource("Accent") });

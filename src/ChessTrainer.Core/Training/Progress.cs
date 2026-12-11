@@ -59,6 +59,21 @@ public sealed class Progress
     public int OwnTrapsCreated { get; set; }
     public Dictionary<string, DateTime> Achievements { get; set; } = new(StringComparer.Ordinal);
 
+    // Openings.
+    /// <summary>Openings the player chose to learn; null until the first-start choice was made.</summary>
+    public List<string>? ChosenOpenings { get; set; }
+    /// <summary>Clean runs per opening (no mistake, no hint).</summary>
+    public Dictionary<string, int> OpeningRuns { get; set; } = new(StringComparer.Ordinal);
+    public int OpeningsPracticed { get; set; }
+
+    public bool OpeningLearned(string id) => OpeningRuns.GetValueOrDefault(id) >= Openings.LearnedAfter;
+
+    public void RecordOpening(string id, bool clean)
+    {
+        OpeningsPracticed++;
+        if (clean) OpeningRuns[id] = OpeningRuns.GetValueOrDefault(id) + 1;
+    }
+
     // Daily puzzle.
     public string? DailyDate { get; set; }
     public Puzzle? DailyPuzzle { get; set; }

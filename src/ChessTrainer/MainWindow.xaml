@@ -36,26 +36,34 @@
                             </Button>
                             <TextBlock Text="Schachtrainer" FontSize="24" FontWeight="SemiBold"/>
                         </DockPanel>
-                        <UniformGrid Columns="2" Margin="0,14,0,16">
-                            <Border Style="{StaticResource Card}" Margin="0,0,6,0">
+                        <TextBlock Text="Was willst du üben?" Foreground="{StaticResource Muted}" Margin="0,12,0,6"/>
+                        <UniformGrid Columns="3" Margin="0,0,0,14">
+                            <RadioButton x:Name="TabTactics" GroupName="Page" Style="{StaticResource Tile}" Margin="0,0,4,0" IsChecked="True" Checked="OnTabChanged">
                                 <StackPanel>
-                                    <TextBlock Text="Taktik-Wertung" Foreground="{StaticResource Muted}" FontSize="12"/>
-                                    <TextBlock x:Name="PuzzleRatingText" FontSize="26" FontWeight="Bold"/>
+                                    <TextBlock Text="Puzzles" FontSize="15" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="PuzzleRatingText" FontSize="24" FontWeight="Bold"/>
+                                    <TextBlock Text="Wertung" Foreground="{StaticResource Muted}" FontSize="11"/>
                                 </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource Card}" Margin="6,0,0,0">
+                            </RadioButton>
+                            <RadioButton x:Name="TabOpenings" GroupName="Page" Style="{StaticResource Tile}" Margin="4,0,4,0" Checked="OnTabChanged">
                                 <StackPanel>
-                                    <TextBlock Text="Fallen-Wertung" Foreground="{StaticResource Muted}" FontSize="12"/>
-                                    <TextBlock x:Name="TrapRatingText" FontSize="26" FontWeight="Bold"/>
+                                    <TextBlock Text="Eröffnungen" FontSize="15" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="OpeningsCountText" FontSize="24" FontWeight="Bold"/>
+                                    <TextBlock Text="gelernt" Foreground="{StaticResource Muted}" FontSize="11"/>
                                 </StackPanel>
-                            </Border>
+                            </RadioButton>
+                            <RadioButton x:Name="TabTraps" GroupName="Page" Style="{StaticResource Tile}" Margin="4,0,0,0" Checked="OnTabChanged">
+                                <StackPanel>
+                                    <TextBlock Text="Fallen" FontSize="15" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="TrapRatingText" FontSize="24" FontWeight="Bold"/>
+                                    <TextBlock Text="Wertung" Foreground="{StaticResource Muted}" FontSize="11"/>
+                                </StackPanel>
+                            </RadioButton>
                         </UniformGrid>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                            <RadioButton x:Name="TabTactics" Style="{StaticResource Tab}" Content="Taktik" IsChecked="True" Checked="OnTabChanged"/>
-                            <RadioButton x:Name="TabTraps" Style="{StaticResource Tab}" Content="Fallen" Checked="OnTabChanged"/>
-                            <RadioButton x:Name="TabPractice" Style="{StaticResource Tab}" Content="Üben" Checked="OnTabChanged"/>
-                            <RadioButton x:Name="TabPlay" Style="{StaticResource Tab}" Content="Spielen" Checked="OnTabChanged"/>
-                            <RadioButton x:Name="TabStats" Style="{StaticResource Tab}" Content="Statistik" Checked="OnTabChanged"/>
+                            <RadioButton x:Name="TabPractice" GroupName="Page" Style="{StaticResource Tab}" Content="Schnell-Übungen" Checked="OnTabChanged"/>
+                            <RadioButton x:Name="TabPlay" GroupName="Page" Style="{StaticResource Tab}" Content="Spielen" Checked="OnTabChanged"/>
+                            <RadioButton x:Name="TabStats" GroupName="Page" Style="{StaticResource Tab}" Content="Statistik" Checked="OnTabChanged"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -111,6 +119,33 @@
                             </ListBox>
                         </DockPanel>
 
+                        <!-- Openings -->
+                        <DockPanel x:Name="OpeningsPage" Visibility="Collapsed">
+                            <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                                <Button x:Name="PracticeOpeningButton" Content="Eröffnung üben" Style="{StaticResource Primary}" Click="OnPracticeOpening"/>
+                                <Button Content="Eröffnungen auswählen" Margin="0,8,0,0" Click="OnChooseOpenings"/>
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,8"
+                                       Text="Spiel die Theoriezüge deiner Eröffnungen, der Gegner antwortet. Nach drei fehlerfreien Durchgängen gilt eine Eröffnung als gelernt (✓)."/>
+                            <TextBlock x:Name="NoOpeningsText" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"
+                                       Text="Du hast noch keine Eröffnungen ausgewählt. Klick unten auf „Eröffnungen auswählen“."/>
+                            <ListBox x:Name="OpeningList" MouseDoubleClick="OnPracticeOpening">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Done}" Foreground="{StaticResource Accent}"
+                                                       Width="20" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Runs}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Group}" Foreground="{StaticResource Muted}" FontSize="12"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+
                         <!-- Traps -->
                         <DockPanel x:Name="TrapsPage" Visibility="Collapsed">
                             <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
@@ -132,6 +167,8 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <TextBlock Text="Eröffnung" Width="78" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
                                     <RadioButton x:Name="TrapOpenAll" GroupName="TrapOpen" Style="{StaticResource Chip}" Content="Alle" IsChecked="True" Checked="OnTrapFilter"/>
+                                    <RadioButton x:Name="TrapOpenMine" GroupName="TrapOpen" Style="{StaticResource Chip}" Content="Meine" Checked="OnTrapFilter"
+                                                 ToolTip="Nur Fallen in den Eröffnungen, die du ausgewählt hast"/>
                                     <RadioButton x:Name="TrapOpenE4" GroupName="TrapOpen" Style="{StaticResource Chip}" Content="1.e4" Checked="OnTrapFilter"/>
                                     <RadioButton x:Name="TrapOpenD4" GroupName="TrapOpen" Style="{StaticResource Chip}" Content="1.d4" Checked="OnTrapFilter"/>
                                     <RadioButton x:Name="TrapOpenOther" GroupName="TrapOpen" Style="{StaticResource Chip}" Content="Andere" Checked="OnTrapFilter"/>
@@ -350,6 +387,53 @@
                         <Button Content="Zum Menü" Margin="0,8,0,0" Click="OnBackToMenu"/>
                     </StackPanel>
                     <Grid/>
+                </DockPanel>
+
+                <!-- Practising an opening -->
+                <DockPanel x:Name="OpeningPanel" Margin="18" Visibility="Collapsed">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock x:Name="OpeningTitle" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="OpeningSubtitle" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <Border x:Name="OpeningStatusCard" CornerRadius="8" Padding="14,12" Margin="0,16,0,0" Background="{StaticResource CardBg}">
+                            <StackPanel>
+                                <TextBlock x:Name="OpeningStatusText" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="OpeningStatusDetail" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <ProgressBar x:Name="OpeningProgress" Height="6" Margin="0,12,0,0" Maximum="1"
+                                     Background="#45423E" Foreground="{StaticResource Accent}" BorderThickness="0"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <Button x:Name="OpeningHintButton" Content="Tipp: nächsten Zug zeigen" Click="OnOpeningHint"/>
+                        <Button x:Name="OpeningNextButton" Content="Nächste Eröffnung" Style="{StaticResource Primary}" Margin="0,8,0,0" Click="OnNextOpening"/>
+                        <UniformGrid Columns="2" Margin="0,8,0,0">
+                            <Button Content="Nochmal" Margin="0,0,4,0" Click="OnRetryOpening"/>
+                            <Button Content="Zum Menü" Margin="4,0,0,0" Click="OnBackToMenu"/>
+                        </UniformGrid>
+                    </StackPanel>
+                    <ScrollViewer Margin="0,14,0,0" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock x:Name="OpeningMovesText" TextWrapping="Wrap" FontSize="15" LineHeight="22" Foreground="{StaticResource Muted}"/>
+                            <TextBlock x:Name="OpeningDescriptionText" TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="20"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- Choosing openings (shown on the first start) -->
+                <DockPanel x:Name="OnboardPanel" Margin="18" Visibility="Collapsed">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock x:Name="OnboardTitle" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,4,0,12"
+                                   Text="Welche Eröffnungen willst du lernen? Nimm, was du spielst oder spielen willst. Ein Klick zeigt die Stellung auf dem Brett. Du kannst das später jederzeit ändern."/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <TextBlock x:Name="OnboardCount" Foreground="{StaticResource Muted}" Margin="0,0,0,8"/>
+                        <Button Content="Fertig" Style="{StaticResource Primary}" Click="OnOnboardDone"/>
+                        <Button x:Name="OnboardSkip" Margin="0,8,0,0" Click="OnOnboardSkip"/>
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="OnboardList" Margin="0,0,10,0"/>
+                    </ScrollViewer>
                 </DockPanel>
 
                 <!-- A game against the computer, or an endgame -->

@@ -219,6 +219,11 @@ public partial class MainWindow
             EditorMove(move);
             return;
         }
+        if (_opening != null && OpeningPanel.Visibility == Visibility.Visible)
+        {
+            OpeningMove(move);
+            return;
+        }
         if (_game != null && GamePanel.Visibility == Visibility.Visible)
         {
             GameMove(move);

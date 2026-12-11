@@ -516,17 +516,22 @@ public partial class MainWindow
 
     private Puzzle? _dailyPuzzleShown;
 
-    /// <summary>Today's puzzle: picked once a day near the player's rating and kept until tomorrow.</summary>
+    /// <summary>The daily puzzle is a real challenge: 350–600 above the player's tactics rating.</summary>
+    private const int DailyMin = 350, DailyMax = 600;
+
+    /// <summary>Today's puzzle: picked once a day well above the player's rating and kept until tomorrow.</summary>
     private Puzzle? TodaysPuzzle()
     {
         string today = Progress.Day(DateTime.Now);
-        if (_progress.DailyDate == today && _progress.DailyPuzzle != null) return _progress.DailyPuzzle;
+        int r = _progress.PuzzleRating;
+        // Keep today's pick, unless it was chosen by the old, easier rule and not solved yet.
+        if (_progress.DailyDate == today && _progress.DailyPuzzle is { } kept
+            && (kept.Rating >= r + DailyMin - 100 || _progress.DailySolvedToday(DateTime.Now))) return kept;
         Puzzle? puzzle = null;
         if (_db != null)
-        {
-            int r = _progress.PuzzleRating;
-            puzzle = _db.Random(r - 100, r + 150, default, _recentSet) ?? _db.Random(r - 400, r + 400, default, _recentSet);
-        }
+            puzzle = _db.Random(r + DailyMin, r + DailyMax, default, _recentSet)
+                     ?? _db.Random(r + 200, r + 900, default, _recentSet)
+                     ?? _db.Random(r - 400, r + 400, default, _recentSet);
         if (puzzle == null) return null;
         _progress.DailyDate = today;
         _progress.DailyPuzzle = puzzle;
@@ -543,7 +548,7 @@ public partial class MainWindow
         DailyText.Text = solved ? "Heute schon gelöst – morgen gibt es ein neues."
             : _db == null ? "Braucht die Rätsel-Datenbank."
             : streak > 0 ? "Löse es heute, damit deine Serie weiterläuft."
-            : "Jeden Tag ein Rätsel – starte eine Serie!";
+            : "Jeden Tag ein schweres Rätsel – starte eine Serie!";
         DailyButton.Content = solved ? "Nochmal" : "Lösen";
         DailyButton.IsEnabled = _db != null;
     }

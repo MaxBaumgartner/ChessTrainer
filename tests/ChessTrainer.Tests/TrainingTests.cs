@@ -125,6 +125,9 @@ public sealed class TrainingTests
 /// <summary>The compact puzzle file: import from the Lichess CSV, filter, sort, search by rating and theme.</summary>
 public sealed class PuzzleDatabaseTests
 {
+    /// <summary>Looser than the default so the small sample keeps its popular rows.</summary>
+    private static readonly PuzzleDatabase.ImportFilter TestFilter = new(MinPopularity: 80, MinPlays: 300, MaxDeviation: 90);
+
     private const string Csv = """
         PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags
         00001,r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3,g8f6 h5f7,700,75,95,900,mate mateIn1 opening short,https://lichess.org/x,Italian_Game Italian_Game_Other
@@ -139,7 +142,7 @@ public sealed class PuzzleDatabaseTests
         string path = Path.Combine(Path.GetTempPath(), $"chess-db-{Guid.NewGuid():N}.bin");
         try
         {
-            int kept = PuzzleDatabase.Import(new StringReader(Csv), path);
+            int kept = PuzzleDatabase.Import(new StringReader(Csv), path, TestFilter);
             Assert.Equal(3, kept); // 00003 is unpopular
             using var db = PuzzleDatabase.Open(path);
             Assert.Equal(3, db.Count);
@@ -169,7 +172,7 @@ public sealed class PuzzleDatabaseTests
             packed.Position = 0;
             long seen = 0;
             using var counting = new CountingStream(packed, n => seen = n);
-            Assert.Equal(3, PuzzleDatabase.ImportCompressed(counting, path));
+            Assert.Equal(3, PuzzleDatabase.ImportCompressed(counting, path, TestFilter));
             Assert.Equal(packed.Length, seen);
         }
         finally { File.Delete(path); }

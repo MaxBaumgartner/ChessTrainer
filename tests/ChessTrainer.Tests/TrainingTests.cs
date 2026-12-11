@@ -155,4 +155,23 @@ public sealed class PuzzleDatabaseTests
         }
         finally { File.Delete(path); }
     }
+
+    [Fact]
+    public void ImportReadsTheZstdPackedFile()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"chess-db-{Guid.NewGuid():N}.bin");
+        try
+        {
+            var packed = new MemoryStream();
+            using (var zstd = new ZstdSharp.CompressionStream(packed, leaveOpen: true))
+            using (var writer = new StreamWriter(zstd))
+                writer.Write(Csv);
+            packed.Position = 0;
+            long seen = 0;
+            using var counting = new CountingStream(packed, n => seen = n);
+            Assert.Equal(3, PuzzleDatabase.ImportCompressed(counting, path));
+            Assert.Equal(packed.Length, seen);
+        }
+        finally { File.Delete(path); }
+    }
 }

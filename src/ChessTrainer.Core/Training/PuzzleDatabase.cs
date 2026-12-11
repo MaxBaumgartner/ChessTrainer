@@ -175,7 +175,7 @@ public sealed class PuzzleDatabase : IDisposable
     #region Import
 
     /// <summary>Which Lichess puzzles are kept: well rated, often played and liked, so the set is good and smaller.</summary>
-    public sealed record ImportFilter(int MinPopularity = 80, int MinPlays = 300, int MaxDeviation = 90);
+    public sealed record ImportFilter(int MinPopularity = 92, int MinPlays = 1500, int MaxDeviation = 80);
 
     /// <summary>
     /// Reads the Lichess CSV (PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags)
@@ -248,5 +248,48 @@ public sealed class PuzzleDatabase : IDisposable
         }
     }
 
+    /// <summary>The Lichess puzzle file, zstd-packed.</summary>
+    public const string LichessUrl = "https://database.lichess.org/lichess_db_puzzle.csv.zst";
+
+    /// <summary>Imports straight from the packed Lichess file (a download stream or a file), without unpacking to disk.</summary>
+    public static int ImportCompressed(Stream zst, string path, ImportFilter? filter = null, IProgress<long>? progress = null, CancellationToken cancel = default)
+    {
+        using var unpacked = new ZstdSharp.DecompressionStream(zst, leaveOpen: true);
+        using var reader = new StreamReader(unpacked, Encoding.UTF8, false, 1 << 16);
+        return Import(reader, path, filter, progress, cancel);
+    }
+
     #endregion
+}
+
+/// <summary>Passes reads through and reports how many bytes came by (for download progress).</summary>
+public sealed class CountingStream(Stream inner, Action<long> onProgress) : Stream
+{
+    private long _read;
+
+    public override int Read(byte[] buffer, int offset, int count) => Count(inner.Read(buffer, offset, count));
+    public override int Read(Span<byte> buffer) => Count(inner.Read(buffer));
+
+    private int Count(int n)
+    {
+        _read += n;
+        onProgress(_read);
+        return n;
+    }
+
+    public override bool CanRead => true;
+    public override bool CanSeek => false;
+    public override bool CanWrite => false;
+    public override long Length => throw new NotSupportedException();
+    public override long Position { get => _read; set => throw new NotSupportedException(); }
+    public override void Flush() { }
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) inner.Dispose();
+        base.Dispose(disposing);
+    }
 }

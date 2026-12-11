@@ -69,7 +69,13 @@
                                 <Button x:Name="RepeatButton" Content="Fehler wiederholen" Margin="0,8,0,0" Click="OnRepeatMistakes"/>
                             </StackPanel>
                             <Border x:Name="NoDatabaseCard" DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,10" Visibility="Collapsed">
-                                <TextBlock x:Name="NoDatabaseText" TextWrapping="Wrap"/>
+                                <StackPanel>
+                                    <TextBlock x:Name="NoDatabaseText" TextWrapping="Wrap"/>
+                                    <ProgressBar x:Name="DownloadProgress" Height="6" Margin="0,10,0,0" Maximum="1" Visibility="Collapsed"
+                                                 Background="#45423E" Foreground="{StaticResource Accent}" BorderThickness="0"/>
+                                    <Button x:Name="DownloadButton" Content="Rätsel herunterladen (311 MB)" Margin="0,10,0,0"
+                                            Visibility="Collapsed" Click="OnDownloadPuzzles"/>
+                                </StackPanel>
                             </Border>
                             <DockPanel x:Name="ThemeHeader" DockPanel.Dock="Top" Margin="8,0,12,6">
                                 <TextBlock DockPanel.Dock="Right" Text="gelöst" Foreground="{StaticResource Muted}"/>

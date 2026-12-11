@@ -11,4 +11,8 @@
     <EmbeddedResource Include="Data\traps.json" LogicalName="ChessTrainer.Core.Data.traps.json" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="ZstdSharp.Port" Version="0.9.1" />
+  </ItemGroup>
+
 </Project>

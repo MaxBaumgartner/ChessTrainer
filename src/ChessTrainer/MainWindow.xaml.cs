@@ -86,11 +86,13 @@ public partial class MainWindow : Window
         bool ready = _db != null;
         StartTacticsButton.IsEnabled = ready;
         ThemeHeader.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
+        DownloadButton.Visibility = ready || _download != null ? Visibility.Collapsed : Visibility.Visible;
         if (!ready)
         {
             NoDatabaseCard.Visibility = Visibility.Visible;
             if (!File.Exists(App.PuzzlePath))
-                NoDatabaseText.Text = "Für Taktik-Rätsel fehlt noch die Rätsel-Datenbank von Lichess (einmalig ca. 311 MB, danach offline). " +
+                NoDatabaseText.Text = "Für Taktik-Rätsel fehlt noch die Rätsel-Datenbank von Lichess (einmalig ca. 311 MB, danach offline, auf der Platte dann etwa " +
+                                      "115 MB). " +
                                       "Die Eröffnungsfallen gehen schon jetzt.";
             ThemeList.ItemsSource = null;
             return;
@@ -136,6 +138,7 @@ public partial class MainWindow : Window
             var trap = AllTraps.First(t => t.Id == action[5..]);
             StartPuzzle(trap.ToPuzzle(), null, "Nächste Falle", practiceOnly: true);
         }
+        else if (action == "start") OnStartTactics(this, new RoutedEventArgs());
         else if (action == "hint") OnHint(this, new RoutedEventArgs());
         else if (action == "solve") OnSolution(this, new RoutedEventArgs());
     }

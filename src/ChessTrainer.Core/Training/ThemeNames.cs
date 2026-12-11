@@ -17,6 +17,7 @@ public static class ThemeNames
         ["capturingDefender"] = "Verteidiger schlagen",
         ["castling"] = "Rochade",
         ["clearance"] = "Räumung",
+        ["collinearMove"] = "Zug auf derselben Linie",
         ["crushing"] = "Entscheidender Vorteil",
         ["defensiveMove"] = "Verteidigungszug",
         ["deflection"] = "Ablenkung",

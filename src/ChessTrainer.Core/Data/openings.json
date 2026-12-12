@@ -1,0 +1,987 @@
+[
+ {
+  "id": "italienisch",
+  "name": "Italienisch",
+  "side": "white",
+  "trunk": "1. e4 e5 2. Nf3 Nc6 3. Bc4",
+  "description": "Der Läufer zielt auf f7. Weiß baut ruhig auf oder greift mit dem Zweispringerspiel und dem Evans-Gambit früh an.",
+  "lines": [
+   {
+    "id": "giuoco-piano",
+    "name": "Giuoco Piano (ruhig mit c3, d3)",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. Re1 a6 8. Bb3 Ba7 9. h3"
+   },
+   {
+    "id": "zweispringer-sg5",
+    "name": "Zweispringer 4.Sg5",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 9. Nf3 e4 10. Ne5"
+   },
+   {
+    "id": "zweispringer-d3",
+    "name": "Zweispringer 4.d3",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 7. c3 Na5 8. Bb5 a6 9. Ba4 b5 10. Bc2"
+   },
+   {
+    "id": "evans",
+    "name": "Evans-Gambit",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 d6 7. Qb3 Qd7 8. dxe5 Bb6 9. Nbd2"
+   }
+  ]
+ },
+ {
+  "id": "spanisch",
+  "name": "Spanisch",
+  "side": "white",
+  "trunk": "1. e4 e5 2. Nf3 Nc6 3. Bb5",
+  "description": "Der Läufer greift den Verteidiger von e5 an. Weiß setzt auf langen Druck: c3, h3 und später d4.",
+  "lines": [
+   {
+    "id": "geschlossen",
+    "name": "Geschlossene Variante",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3"
+   },
+   {
+    "id": "berliner",
+    "name": "Gegen die Berliner Verteidigung",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8. Qxd8+ Kxd8 9. Nc3"
+   },
+   {
+    "id": "abtausch",
+    "name": "Abtauschvariante",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1"
+   },
+   {
+    "id": "offen",
+    "name": "Gegen die Offene Variante",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6 9. Nbd2"
+   },
+   {
+    "id": "marshall",
+    "name": "Gegen den Marshall-Angriff",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 O-O 8. c3 d5 9. exd5 Nxd5 10. Nxe5 Nxe5 11. Rxe5 c6 12. d4"
+   }
+  ]
+ },
+ {
+  "id": "schottisch",
+  "name": "Schottisch",
+  "side": "white",
+  "trunk": "1. e4 e5 2. Nf3 Nc6 3. d4",
+  "description": "Weiß öffnet sofort mit d4 das Zentrum und bekommt schnelles, offenes Figurenspiel.",
+  "lines": [
+   {
+    "id": "lc5",
+    "name": "Gegen 4…Lc5",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Qf6 6. c3 Nge7 7. Bc4"
+   },
+   {
+    "id": "sf6",
+    "name": "Mieses-Variante (4…Sf6)",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nxc6 bxc6 6. e5 Qe7 7. Qe2 Nd5 8. c4"
+   }
+  ]
+ },
+ {
+  "id": "koenigsgambit",
+  "name": "Königsgambit",
+  "side": "white",
+  "trunk": "1. e4 e5 2. f4",
+  "description": "Weiß opfert den f-Bauern für schnelle Entwicklung und Angriff auf f7. Scharf und romantisch – Stockfish hält 2.f4 für etwa einen halben Bauern schwächer als 2.Sf3, am Brett ist es aber sehr gefährlich.",
+  "lines": [
+   {
+    "id": "abgelehnt",
+    "name": "Abgelehnt mit 2…Lc5",
+    "moves": "1. e4 e5 2. f4 Bc5 3. Nf3 d6 4. c3 Nf6 5. fxe5 dxe5 6. d4 exd4 7. cxd4 Bb4+ 8. Bd2"
+   }
+  ]
+ },
+ {
+  "id": "wiener",
+  "name": "Wiener Partie",
+  "side": "white",
+  "trunk": "1. e4 e5 2. Nc3",
+  "description": "Weiß stellt erst den Springer nach c3 und spielt dann f4 – ein Königsgambit mit besserer Vorbereitung.",
+  "lines": [
+   {
+    "id": "gambit",
+    "name": "Wiener Gambit (3.f4)",
+    "moves": "1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d4 O-O 7. Bd3"
+   },
+   {
+    "id": "lc4",
+    "name": "Mit 3.Lc4",
+    "moves": "1. e4 e5 2. Nc3 Nc6 3. Bc4 Nf6 4. d3 Bb4 5. Nf3 d6 6. O-O Bxc3 7. bxc3"
+   }
+  ]
+ },
+ {
+  "id": "vierspringer",
+  "name": "Vierspringerspiel",
+  "side": "white",
+  "trunk": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6",
+  "description": "Alle vier Springer kommen zuerst raus. Einfach, solide und gut zum Lernen der Grundregeln.",
+  "lines": [
+   {
+    "id": "spanisch",
+    "name": "Spanisches Vierspringerspiel",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bb4 5. O-O O-O 6. d3 d6 7. Bg5 Bxc3 8. bxc3"
+   },
+   {
+    "id": "schottisch",
+    "name": "Schottisches Vierspringerspiel",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. d4 exd4 5. Nxd4 Bb4 6. Nxc6 bxc6 7. Bd3 d5 8. exd5 cxd5 9. O-O O-O 10. Bg5"
+   }
+  ]
+ },
+ {
+  "id": "offenes-sizilianisch",
+  "name": "Gegen Sizilianisch (offen)",
+  "side": "white",
+  "trunk": "1. e4 c5 2. Nf3",
+  "description": "Weiß öffnet mit d4 die Stellung und spielt oft lange Rochade mit Angriff am Königsflügel.",
+  "lines": [
+   {
+    "id": "najdorf",
+    "name": "Gegen Najdorf: Englischer Angriff",
+    "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6 8. f3 Be7 9. Qd2 O-O 10. O-O-O"
+   },
+   {
+    "id": "drache",
+    "name": "Gegen den Drachen: Jugoslawischer Angriff",
+    "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. Bc4 Bd7 10. O-O-O"
+   },
+   {
+    "id": "sveshnikov",
+    "name": "Gegen Sveshnikov",
+    "moves": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 9. Bxf6 gxf6 10. Nd5"
+   },
+   {
+    "id": "taimanov",
+    "name": "Gegen Taimanov (2…e6)",
+    "moves": "1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. Be3 a6 7. Qd2 Nf6 8. O-O-O"
+   }
+  ]
+ },
+ {
+  "id": "alapin",
+  "name": "Gegen Sizilianisch: Alapin (2.c3)",
+  "side": "white",
+  "trunk": "1. e4 c5 2. c3",
+  "description": "Mit c3 bereitet Weiß d4 vor und bekommt ein schönes Zentrum – ohne viel Theorie.",
+  "lines": [
+   {
+    "id": "sf6",
+    "name": "Gegen 2…Sf6",
+    "moves": "1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. cxd4 d6 7. Bc4 Nb6 8. Bb5"
+   },
+   {
+    "id": "d5",
+    "name": "Gegen 2…d5",
+    "moves": "1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 Bg4 6. Be2 e6 7. O-O Nc6 8. Be3"
+   }
+  ]
+ },
+ {
+  "id": "gegen-franzoesisch",
+  "name": "Gegen Französisch",
+  "side": "white",
+  "trunk": "1. e4 e6 2. d4 d5",
+  "description": "Gegen Französisch nimmt Weiß mit e5 Raum oder spielt das ruhige Tarrasch-System mit Sd2.",
+  "lines": [
+   {
+    "id": "vorstoss",
+    "name": "Vorstoßvariante",
+    "moves": "1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Nge7 7. Na3 cxd4 8. cxd4 Nf5 9. Nc2"
+   },
+   {
+    "id": "tarrasch",
+    "name": "Tarrasch-Variante (3.Sd2)",
+    "moves": "1. e4 e6 2. d4 d5 3. Nd2 c5 4. exd5 exd5 5. Ngf3 Nc6 6. Bb5 Bd6 7. dxc5 Bxc5 8. O-O Nge7 9. Nb3"
+   }
+  ]
+ },
+ {
+  "id": "gegen-caro-kann",
+  "name": "Gegen Caro-Kann",
+  "side": "white",
+  "trunk": "1. e4 c6 2. d4 d5",
+  "description": "Gegen Caro-Kann gewinnt Weiß mit e5 Raum oder spielt das klassische Sc3 mit h4.",
+  "lines": [
+   {
+    "id": "vorstoss",
+    "name": "Vorstoßvariante",
+    "moves": "1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 Nd7 7. O-O Ne7 8. c4"
+   },
+   {
+    "id": "klassisch",
+    "name": "Klassisch mit h4",
+    "moves": "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3 e6 11. Bd2"
+   }
+  ]
+ },
+ {
+  "id": "gegen-skandinavisch",
+  "name": "Gegen Skandinavisch",
+  "side": "white",
+  "trunk": "1. e4 d5 2. exd5",
+  "description": "Weiß gewinnt mit Sc3 Zeit gegen die Dame oder baut gegen 2…Sf6 ein großes Zentrum.",
+  "lines": [
+   {
+    "id": "qxd5",
+    "name": "Gegen 2…Dxd5",
+    "moves": "1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 Bf5 6. Bc4 e6 7. Bd2 c6 8. Qe2"
+   },
+   {
+    "id": "sf6",
+    "name": "Gegen 2…Sf6",
+    "moves": "1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 g6 5. Be2 Bg7 6. O-O O-O 7. c4 Nb6 8. Nc3"
+   }
+  ]
+ },
+ {
+  "id": "gegen-pirc",
+  "name": "Gegen Pirc",
+  "side": "white",
+  "trunk": "1. e4 d6 2. d4 Nf6 3. Nc3",
+  "description": "Schwarz lässt das Zentrum zu – Weiß greift mit Le3, Dd2 und f3 an.",
+  "lines": [
+   {
+    "id": "150",
+    "name": "150-Angriff",
+    "moves": "1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 c6 6. f3 b5 7. g4"
+   },
+   {
+    "id": "klassisch",
+    "name": "Klassisch mit Sf3",
+    "moves": "1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O Bg4 7. Be3 Nc6 8. Qd2"
+   }
+  ]
+ },
+ {
+  "id": "londoner",
+  "name": "Londoner System",
+  "side": "white",
+  "trunk": "1. d4",
+  "description": "Ein fester Aufbau, der fast gegen alles passt: Läufer nach f4, Bauern auf c3, d4 und e3.",
+  "lines": [
+   {
+    "id": "d5",
+    "name": "Gegen 1…d5",
+    "moves": "1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Bg3 O-O 8. Bd3"
+   },
+   {
+    "id": "koenigsindisch",
+    "name": "Gegen Königsindisch-Aufbau",
+    "moves": "1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3 c5 7. c3"
+   }
+  ]
+ },
+ {
+  "id": "damengambit",
+  "name": "Damengambit",
+  "side": "white",
+  "trunk": "1. d4 d5 2. c4",
+  "description": "Weiß bietet den c-Bauern an, um das Zentrum zu bekommen. Je nach Antwort wird es ruhig oder scharf.",
+  "lines": [
+   {
+    "id": "abgelehnt",
+    "name": "Abgelehnt (2…e6)",
+    "moves": "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 b6 8. cxd5 Nxd5 9. Bxe7 Qxe7 10. Nxd5 exd5 11. Rc1"
+   },
+   {
+    "id": "angenommen",
+    "name": "Angenommen (2…dxc4)",
+    "moves": "1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. e3 e6 5. Bxc4 c5 6. O-O a6 7. a4 Nc6 8. Qe2 cxd4 9. Rd1"
+   },
+   {
+    "id": "slawisch",
+    "name": "Gegen Slawisch (2…c6)",
+    "moves": "1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. e3 e6 7. Bxc4 Bb4 8. O-O O-O 9. Qe2"
+   },
+   {
+    "id": "albin",
+    "name": "Gegen Albins Gegengambit",
+    "moves": "1. d4 d5 2. c4 e5 3. dxe5 d4 4. Nf3 Nc6 5. g3 Be6 6. Nbd2 Qd7 7. Bg2 O-O-O 8. O-O"
+   }
+  ]
+ },
+ {
+  "id": "katalanisch",
+  "name": "Katalanisch",
+  "side": "white",
+  "trunk": "1. d4 Nf6 2. c4 e6 3. g3",
+  "description": "Damengambit plus Fianchetto: Der Läufer auf g2 drückt lange auf die Diagonale bis b7.",
+  "lines": [
+   {
+    "id": "offen",
+    "name": "Offen (6…dxc4)",
+    "moves": "1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 a6 8. Qxc4 b5 9. Qc2 Bb7 10. Bd2"
+   },
+   {
+    "id": "geschlossen",
+    "name": "Geschlossen (6…Sbd7)",
+    "moves": "1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O Nbd7 7. Qc2 c6 8. Nbd2 b6 9. e4"
+   }
+  ]
+ },
+ {
+  "id": "colle",
+  "name": "Colle-System",
+  "side": "white",
+  "trunk": "1. d4 d5 2. Nf3 Nf6 3. e3",
+  "description": "Weiß baut mit e3, Ld3, c3 und Sbd2 auf und schlägt später mit e4 im Zentrum los.",
+  "lines": [
+   {
+    "id": "e6",
+    "name": "Gegen 3…e6",
+    "moves": "1. d4 d5 2. Nf3 Nf6 3. e3 e6 4. Bd3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. O-O O-O 8. dxc5 Bxc5 9. e4"
+   },
+   {
+    "id": "lf5",
+    "name": "Gegen 3…Lf5",
+    "moves": "1. d4 d5 2. Nf3 Nf6 3. e3 Bf5 4. Bd3 e6 5. Bxf5 exf5 6. Qd3 Qc8 7. c4"
+   }
+  ]
+ },
+ {
+  "id": "trompowsky",
+  "name": "Trompowsky",
+  "side": "white",
+  "trunk": "1. d4 Nf6 2. Bg5",
+  "description": "Der Läufer fesselt sofort den Springer – Schwarz muss schon im zweiten Zug nachdenken.",
+  "lines": [
+   {
+    "id": "se4",
+    "name": "Gegen 2…Se4",
+    "moves": "1. d4 Nf6 2. Bg5 Ne4 3. Bf4 c5 4. f3 Qa5+ 5. c3 Nf6 6. Nd2 cxd4 7. Nb3 Qb6 8. Qxd4"
+   },
+   {
+    "id": "e6",
+    "name": "Gegen 2…e6",
+    "moves": "1. d4 Nf6 2. Bg5 e6 3. e4 h6 4. Bxf6 Qxf6 5. Nc3 d6 6. Qd2 g5 7. O-O-O"
+   }
+  ]
+ },
+ {
+  "id": "gegen-koenigsindisch",
+  "name": "Gegen Königsindisch & Grünfeld",
+  "side": "white",
+  "trunk": "1. d4 Nf6 2. c4 g6 3. Nc3",
+  "description": "Weiß nimmt mit c4 und e4 das Zentrum – gegen Grünfeld mit dem großen Abtausch auf c3.",
+  "lines": [
+   {
+    "id": "klassisch",
+    "name": "Königsindisch: Klassisch",
+    "moves": "1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 10. Nd3"
+   },
+   {
+    "id": "gruenfeld",
+    "name": "Grünfeld: Abtauschvariante",
+    "moves": "1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Bc4 c5 8. Ne2 Nc6 9. Be3 O-O 10. O-O"
+   }
+  ]
+ },
+ {
+  "id": "gegen-hollaendisch",
+  "name": "Gegen Holländisch",
+  "side": "white",
+  "trunk": "1. d4 f5",
+  "description": "Weiß stellt den Läufer nach g2, wo er die geschwächte Diagonale zum schwarzen König kontrolliert.",
+  "lines": [
+   {
+    "id": "leningrad",
+    "name": "Gegen Leningrad",
+    "moves": "1. d4 f5 2. g3 Nf6 3. Bg2 g6 4. Nf3 Bg7 5. O-O O-O 6. c4 d6 7. Nc3 Qe8 8. d5"
+   },
+   {
+    "id": "stonewall",
+    "name": "Gegen Stonewall",
+    "moves": "1. d4 f5 2. g3 Nf6 3. Bg2 e6 4. Nf3 d5 5. O-O Bd6 6. c4 c6 7. b3 Qe7 8. Bb2"
+   }
+  ]
+ },
+ {
+  "id": "englisch",
+  "name": "Englisch",
+  "side": "white",
+  "trunk": "1. c4",
+  "description": "Weiß kontrolliert d5 von der Seite, der Läufer auf g2 drückt auf die lange Diagonale.",
+  "lines": [
+   {
+    "id": "e5",
+    "name": "Gegen 1…e5",
+    "moves": "1. c4 e5 2. Nc3 Nf6 3. g3 d5 4. cxd5 Nxd5 5. Bg2 Nb6 6. Nf3 Nc6 7. O-O Be7 8. d3 O-O 9. Be3"
+   },
+   {
+    "id": "symmetrisch",
+    "name": "Symmetrisch (1…c5)",
+    "moves": "1. c4 c5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. Nf3 Nf6 6. O-O O-O 7. d4 cxd4 8. Nxd4"
+   },
+   {
+    "id": "mikenas",
+    "name": "Gegen 1…Sf6 2…e6: Mikenas",
+    "moves": "1. c4 Nf6 2. Nc3 e6 3. e4 d5 4. e5 d4 5. exf6 dxc3 6. bxc3 Qxf6 7. d4"
+   }
+  ]
+ },
+ {
+  "id": "reti",
+  "name": "Réti",
+  "side": "white",
+  "trunk": "1. Nf3",
+  "description": "Weiß hält sich alle Wege offen: Fianchetto auf g2 und erst später ein Schlag im Zentrum.",
+  "lines": [
+   {
+    "id": "kia",
+    "name": "Königsindischer Angriff",
+    "moves": "1. Nf3 d5 2. g3 Nf6 3. Bg2 e6 4. O-O Be7 5. d3 O-O 6. Nbd2 c5 7. e4 Nc6 8. Re1"
+   },
+   {
+    "id": "d4",
+    "name": "Gegen 2…d4",
+    "moves": "1. Nf3 d5 2. c4 d4 3. e3 Nc6 4. exd4 Nxd4 5. Nxd4 Qxd4 6. Nc3"
+   }
+  ]
+ },
+ {
+  "id": "sizilianisch",
+  "name": "Sizilianisch (Najdorf)",
+  "side": "black",
+  "trunk": "1. e4 c5",
+  "description": "Schwarz kämpft mit dem c-Bauern um d4 und spielt auf Gegenangriff. a6 hält b5 und Sb5 fern.",
+  "lines": [
+   {
+    "id": "englischer-angriff",
+    "name": "Gegen 6.Le3 (Englischer Angriff)",
+    "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6 8. f3 Be7 9. Qd2 O-O 10. O-O-O Nbd7"
+   },
+   {
+    "id": "lg5",
+    "name": "Gegen 6.Lg5",
+    "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6 7. f4 Be7 8. Qf3 Qc7 9. O-O-O Nbd7"
+   },
+   {
+    "id": "lc4",
+    "name": "Gegen 6.Lc4",
+    "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bc4 e6 7. Bb3 b5 8. O-O Be7 9. Qf3 Qc7"
+   },
+   {
+    "id": "lb5",
+    "name": "Gegen 3.Lb5+",
+    "moves": "1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 4. Bxd7+ Qxd7 5. O-O Nc6 6. c3 Nf6 7. Re1 e6 8. d4 cxd4 9. cxd4 d5 10. e5 Ne4"
+   },
+   {
+    "id": "alapin",
+    "name": "Gegen Alapin (2.c3)",
+    "moves": "1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. cxd4 d6 7. Bc4 Nb6"
+   },
+   {
+    "id": "geschlossen",
+    "name": "Gegen Geschlossen (2.Sc3)",
+    "moves": "1. e4 c5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. d3 d6 6. f4 e6 7. Nf3 Nge7 8. O-O O-O"
+   }
+  ]
+ },
+ {
+  "id": "drache",
+  "name": "Sizilianisch (Drache)",
+  "side": "black",
+  "trunk": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6",
+  "description": "Der Läufer auf g7 ist der Drache: Er feuert über die lange Diagonale. Scharfe Partien mit Angriffen auf beiden Seiten.",
+  "lines": [
+   {
+    "id": "jugo",
+    "name": "Gegen den Jugoslawischen Angriff",
+    "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. Bc4 Bd7 10. O-O-O Rc8 11. Bb3 Ne5"
+   },
+   {
+    "id": "klassisch",
+    "name": "Gegen 6.Le2 (klassisch)",
+    "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be2 Bg7 7. O-O O-O 8. Be3 Nc6 9. Nb3 Be6"
+   }
+  ]
+ },
+ {
+  "id": "sveshnikov",
+  "name": "Sizilianisch (Sveshnikov)",
+  "side": "black",
+  "trunk": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5",
+  "description": "Schwarz nimmt mit e5 ein Loch auf d5 in Kauf und bekommt dafür aktive Figuren und das Läuferpaar.",
+  "lines": [
+   {
+    "id": "hauptvariante",
+    "name": "Hauptvariante (9.Lxf6)",
+    "moves": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 9. Bxf6 gxf6 10. Nd5 f5"
+   },
+   {
+    "id": "sd5",
+    "name": "Gegen 7.Sd5",
+    "moves": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Nd5 Nxd5 8. exd5 Nb8 9. c4 Be7"
+   }
+  ]
+ },
+ {
+  "id": "franzoesisch",
+  "name": "Französisch",
+  "side": "black",
+  "trunk": "1. e4 e6 2. d4 d5",
+  "description": "Schwarz baut mit e6 und d5 eine feste Kette und greift das weiße Zentrum später mit c5 an.",
+  "lines": [
+   {
+    "id": "vorstoss",
+    "name": "Gegen die Vorstoßvariante",
+    "moves": "1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. a3 c4 7. Nbd2 Na5"
+   },
+   {
+    "id": "winawer",
+    "name": "Winawer (3.Sc3 Lb4)",
+    "moves": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. a3 Bxc3+ 6. bxc3 Ne7 7. Qg4 Qc7"
+   },
+   {
+    "id": "tarrasch",
+    "name": "Gegen Tarrasch (3.Sd2)",
+    "moves": "1. e4 e6 2. d4 d5 3. Nd2 c5 4. exd5 Qxd5 5. Ngf3 cxd4 6. Bc4 Qd6 7. O-O Nf6"
+   },
+   {
+    "id": "abtausch",
+    "name": "Gegen die Abtauschvariante",
+    "moves": "1. e4 e6 2. d4 d5 3. exd5 exd5 4. Bd3 Bd6 5. Nf3 Nf6 6. O-O O-O"
+   }
+  ]
+ },
+ {
+  "id": "caro-kann",
+  "name": "Caro-Kann",
+  "side": "black",
+  "trunk": "1. e4 c6",
+  "description": "Solide: Schwarz deckt d5 mit c6 und holt den weißfeldrigen Läufer vor e6 heraus.",
+  "lines": [
+   {
+    "id": "klassisch",
+    "name": "Klassisch (4…Lf5)",
+    "moves": "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3 e6"
+   },
+   {
+    "id": "vorstoss",
+    "name": "Gegen die Vorstoßvariante",
+    "moves": "1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 Nd7"
+   },
+   {
+    "id": "abtausch",
+    "name": "Gegen die Abtauschvariante",
+    "moves": "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6 6. Bf4 Bg4 7. Qb3 Qd7"
+   },
+   {
+    "id": "panov",
+    "name": "Gegen den Panow-Angriff",
+    "moves": "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Be7"
+   }
+  ]
+ },
+ {
+  "id": "skandinavisch",
+  "name": "Skandinavisch",
+  "side": "black",
+  "trunk": "1. e4 d5",
+  "description": "Schwarz schlägt sofort auf d5. Die Dame geht nach a5 oder d8, der Läufer kommt vor e6 heraus.",
+  "lines": [
+   {
+    "id": "da5",
+    "name": "Mit 3…Da5",
+    "moves": "1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 Bf5 6. Bc4 e6 7. Bd2 c6"
+   },
+   {
+    "id": "d4",
+    "name": "Gegen 3.d4",
+    "moves": "1. e4 d5 2. exd5 Qxd5 3. d4 Nf6 4. Nf3 Bf5 5. c4 Qd8 6. Nc3 e6 7. Be2 c6"
+   }
+  ]
+ },
+ {
+  "id": "russisch",
+  "name": "Russisch (Petrow)",
+  "side": "black",
+  "trunk": "1. e4 e5 2. Nf3 Nf6",
+  "description": "Schwarz greift e4 an statt e5 zu decken. Wichtig: erst d6, dann Sxe4 – nie sofort.",
+  "lines": [
+   {
+    "id": "hauptvariante",
+    "name": "Hauptvariante (3.Sxe5)",
+    "moves": "1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7 8. c4 Nb4 9. Be2 O-O 10. Nc3 Bf5"
+   },
+   {
+    "id": "d4",
+    "name": "Gegen 3.d4",
+    "moves": "1. e4 e5 2. Nf3 Nf6 3. d4 Nxe4 4. Bd3 d5 5. Nxe5 Nd7 6. Nxd7 Bxd7 7. O-O Bd6"
+   },
+   {
+    "id": "sc3",
+    "name": "Gegen 5.Sc3",
+    "moves": "1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. Nc3 Nxc3 6. dxc3 Be7 7. Be3 Nc6 8. Qd2 Be6"
+   }
+  ]
+ },
+ {
+  "id": "italienisch-schwarz",
+  "name": "1…e5 gegen Italienisch",
+  "side": "black",
+  "trunk": "1. e4 e5 2. Nf3 Nc6 3. Bc4",
+  "description": "Gegen Italienisch baut Schwarz spiegelbildlich auf oder greift mit dem Zweispringerspiel an.",
+  "lines": [
+   {
+    "id": "giuoco-piano",
+    "name": "Giuoco Piano",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O a6 7. a4 Ba7 8. Re1 O-O"
+   },
+   {
+    "id": "zweispringer",
+    "name": "Zweispringer gegen 4.Sg5",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 9. Nf3 e4 10. Ne5 Bd6"
+   },
+   {
+    "id": "evans",
+    "name": "Gegen das Evans-Gambit",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 d6 7. Qb3 Qd7 8. dxe5 Bb6"
+   }
+  ]
+ },
+ {
+  "id": "spanisch-schwarz",
+  "name": "1…e5 gegen Spanisch",
+  "side": "black",
+  "trunk": "1. e4 e5 2. Nf3 Nc6 3. Bb5",
+  "description": "Gegen Spanisch verteidigt Schwarz mit a6 und b5 oder mit der berühmten Berliner Mauer.",
+  "lines": [
+   {
+    "id": "tschigorin",
+    "name": "Geschlossen: Tschigorin",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5"
+   },
+   {
+    "id": "berliner",
+    "name": "Berliner Verteidigung",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8. Qxd8+ Kxd8"
+   },
+   {
+    "id": "abtausch",
+    "name": "Gegen die Abtauschvariante",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1 Bg4 10. f3 Be6"
+   }
+  ]
+ },
+ {
+  "id": "e5-sonstige",
+  "name": "1…e5 gegen Schottisch, Wiener & Gambits",
+  "side": "black",
+  "trunk": "1. e4 e5",
+  "description": "Was Schwarz nach 1…e5 sonst noch kennen muss: Schottisch, Wiener Partie und Königsgambit.",
+  "lines": [
+   {
+    "id": "schottisch",
+    "name": "Gegen Schottisch",
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nxc6 bxc6 6. e5 Qe7 7. Qe2 Nd5 8. c4 Nb6"
+   },
+   {
+    "id": "wiener",
+    "name": "Gegen Wiener Gambit",
+    "moves": "1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d4 O-O"
+   },
+   {
+    "id": "koenigsgambit",
+    "name": "Gegen das Königsgambit",
+    "moves": "1. e4 e5 2. f4 d5 3. exd5 exf4 4. Nf3 Nf6 5. Bc4 Nxd5 6. O-O Be7"
+   }
+  ]
+ },
+ {
+  "id": "pirc",
+  "name": "Pirc",
+  "side": "black",
+  "trunk": "1. e4 d6 2. d4 Nf6 3. Nc3 g6",
+  "description": "Schwarz lässt Weiß das Zentrum, fianchettiert und greift es später mit c5 oder e5 an.",
+  "lines": [
+   {
+    "id": "150",
+    "name": "Gegen den 150-Angriff",
+    "moves": "1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 c6 5. Qd2 b5 6. f3 Nbd7"
+   },
+   {
+    "id": "oesterreichisch",
+    "name": "Gegen den Österreichischen Angriff",
+    "moves": "1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f4 Bg7 5. Nf3 O-O 6. Bd3 Na6 7. O-O c5"
+   },
+   {
+    "id": "klassisch",
+    "name": "Gegen das klassische System",
+    "moves": "1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O Bg4 7. Be3 Nc6"
+   }
+  ]
+ },
+ {
+  "id": "aljechin",
+  "name": "Aljechin",
+  "side": "black",
+  "trunk": "1. e4 Nf6 2. e5 Nd5",
+  "description": "Schwarz lockt die weißen Bauern nach vorne und greift sie dann an.",
+  "lines": [
+   {
+    "id": "modern",
+    "name": "Moderne Variante (4.Sf3)",
+    "moves": "1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 dxe5 5. Nxe5 c6 6. Be2 Bf5 7. O-O Nd7"
+   },
+   {
+    "id": "abtausch",
+    "name": "Gegen die Abtauschvariante",
+    "moves": "1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. c4 Nb6 5. exd6 cxd6 6. Nc3 g6 7. Be3 Bg7"
+   }
+  ]
+ },
+ {
+  "id": "slawisch",
+  "name": "Slawisch",
+  "side": "black",
+  "trunk": "1. d4 d5 2. c4 c6",
+  "description": "Schwarz deckt d5 mit c6 und bringt den Läufer vor e6 nach f5.",
+  "lines": [
+   {
+    "id": "hauptvariante",
+    "name": "Hauptvariante (5.a4)",
+    "moves": "1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. e3 e6 7. Bxc4 Bb4 8. O-O O-O 9. Qe2 Nbd7"
+   },
+   {
+    "id": "e3",
+    "name": "Gegen 4.e3",
+    "moves": "1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. Nc3 e6 6. Nh4 Bg6 7. Nxg6 hxg6"
+   },
+   {
+    "id": "abtausch",
+    "name": "Gegen die Abtauschvariante",
+    "moves": "1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 Bf5"
+   },
+   {
+    "id": "londoner",
+    "name": "1…d5 gegen das Londoner System",
+    "moves": "1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 e6 6. Ngf3 Bd6"
+   }
+  ]
+ },
+ {
+  "id": "damengambit-abgelehnt",
+  "name": "Abgelehntes Damengambit",
+  "side": "black",
+  "trunk": "1. d4 d5 2. c4 e6",
+  "description": "Klassisch und fest: Schwarz hält d5 mit e6 und tauscht Figuren ab, um Platz zu schaffen.",
+  "lines": [
+   {
+    "id": "tartakower",
+    "name": "Tartakower (7…b6)",
+    "moves": "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 b6 8. cxd5 Nxd5 9. Bxe7 Qxe7 10. Nxd5 exd5"
+   },
+   {
+    "id": "abtausch",
+    "name": "Gegen die Abtauschvariante",
+    "moves": "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 Be7 6. e3 c6 7. Bd3 Nbd7 8. Qc2 O-O"
+   },
+   {
+    "id": "katalanisch",
+    "name": "Gegen Katalanisch",
+    "moves": "1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. g3 Be7 5. Bg2 O-O 6. O-O dxc4 7. Qc2 a6 8. Qxc4 b5 9. Qc2 Bb7"
+   }
+  ]
+ },
+ {
+  "id": "damengambit-angenommen",
+  "name": "Angenommenes Damengambit",
+  "side": "black",
+  "trunk": "1. d4 d5 2. c4 dxc4",
+  "description": "Schwarz nimmt den Bauern, gibt ihn aber bald zurück und bekommt dafür freies Figurenspiel.",
+  "lines": [
+   {
+    "id": "klassisch",
+    "name": "Klassisch (3.Sf3)",
+    "moves": "1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. e3 e6 5. Bxc4 c5 6. O-O a6 7. a4 Nc6 8. Qe2 cxd4 9. Rd1 Be7 10. exd4 O-O"
+   },
+   {
+    "id": "e4",
+    "name": "Gegen 3.e4",
+    "moves": "1. d4 d5 2. c4 dxc4 3. e4 e5 4. Nf3 exd4 5. Bxc4 Bb4+ 6. Nbd2 Nc6 7. O-O Nf6"
+   }
+  ]
+ },
+ {
+  "id": "koenigsindisch",
+  "name": "Königsindisch",
+  "side": "black",
+  "trunk": "1. d4 Nf6 2. c4 g6",
+  "description": "Schwarz lässt Weiß das Zentrum und greift später am Königsflügel mit f5 an.",
+  "lines": [
+   {
+    "id": "klassisch",
+    "name": "Klassisch",
+    "moves": "1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7"
+   },
+   {
+    "id": "saemisch",
+    "name": "Gegen Sämisch (5.f3)",
+    "moves": "1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 7. Nge2 c6 8. Qd2 Nbd7"
+   },
+   {
+    "id": "fianchetto",
+    "name": "Gegen das Fianchetto",
+    "moves": "1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 O-O 5. Bg2 d6 6. O-O Nbd7 7. Nc3 e5 8. e4 c6"
+   },
+   {
+    "id": "londoner",
+    "name": "Gegen das Londoner System",
+    "moves": "1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3 c5"
+   }
+  ]
+ },
+ {
+  "id": "nimzoindisch",
+  "name": "Nimzoindisch",
+  "side": "black",
+  "trunk": "1. d4 Nf6 2. c4 e6",
+  "description": "Der Läufer fesselt den Springer auf c3 und Schwarz kämpft so um e4.",
+  "lines": [
+   {
+    "id": "rubinstein",
+    "name": "Rubinstein (4.e3)",
+    "moves": "1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 O-O 5. Bd3 d5 6. Nf3 c5 7. O-O Nc6 8. a3 Bxc3 9. bxc3 dxc4 10. Bxc4 Qc7"
+   },
+   {
+    "id": "klassisch",
+    "name": "Klassisch (4.Dc2)",
+    "moves": "1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. a3 Bxc3+ 6. Qxc3 d5 7. Nf3 dxc4 8. Qxc4 b6"
+   },
+   {
+    "id": "damenindisch",
+    "name": "Gegen 3.Sf3: Damenindisch",
+    "moves": "1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Ba6 5. b3 Bb4+ 6. Bd2 Be7 7. Bg2 c6"
+   }
+  ]
+ },
+ {
+  "id": "gruenfeld",
+  "name": "Grünfeld",
+  "side": "black",
+  "trunk": "1. d4 Nf6 2. c4 g6 3. Nc3 d5",
+  "description": "Schwarz lässt Weiß ein großes Zentrum bauen und greift es dann mit c5 und dem Läufer auf g7 an.",
+  "lines": [
+   {
+    "id": "abtausch",
+    "name": "Abtauschvariante (7.Sf3)",
+    "moves": "1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. Rb1 O-O 9. Be2 cxd4 10. cxd4 Qa5+"
+   },
+   {
+    "id": "lc4",
+    "name": "Abtauschvariante (7.Lc4)",
+    "moves": "1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Bc4 c5 8. Ne2 Nc6 9. Be3 O-O"
+   },
+   {
+    "id": "lf4",
+    "name": "Gegen 4.Lf4",
+    "moves": "1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Bf4 Bg7 5. e3 O-O 6. Rc1 c5"
+   }
+  ]
+ },
+ {
+  "id": "hollaendisch",
+  "name": "Holländisch",
+  "side": "black",
+  "trunk": "1. d4 f5",
+  "description": "Schwarz kämpft mit f5 um e4 und greift später am Königsflügel an.",
+  "lines": [
+   {
+    "id": "stonewall",
+    "name": "Stonewall",
+    "moves": "1. d4 f5 2. g3 Nf6 3. Bg2 e6 4. Nf3 d5 5. O-O Bd6 6. c4 c6 7. b3 Qe7"
+   },
+   {
+    "id": "leningrad",
+    "name": "Leningrader System",
+    "moves": "1. d4 f5 2. g3 Nf6 3. Bg2 g6 4. Nf3 Bg7 5. O-O O-O 6. c4 d6 7. Nc3 Qe8"
+   }
+  ]
+ },
+ {
+  "id": "benoni",
+  "name": "Moderne Benoni",
+  "side": "black",
+  "trunk": "1. d4 Nf6 2. c4 c5 3. d5",
+  "description": "Ungleiche Bauern: Schwarz spielt am Damenflügel mit b5, Weiß im Zentrum mit e5.",
+  "lines": [
+   {
+    "id": "klassisch",
+    "name": "Klassisch",
+    "moves": "1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. e4 g6 7. Nf3 Bg7 8. Be2 O-O 9. O-O Re8"
+   }
+  ]
+ },
+ {
+  "id": "benko",
+  "name": "Wolga-/Benkö-Gambit",
+  "side": "black",
+  "trunk": "1. d4 Nf6 2. c4 c5 3. d5 b5",
+  "description": "Schwarz opfert einen Bauern und bekommt dafür lange Druck auf den offenen a- und b-Linien.",
+  "lines": [
+   {
+    "id": "angenommen",
+    "name": "Angenommen",
+    "moves": "1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 a6 5. bxa6 g6 6. Nc3 Bxa6 7. e4 Bxf1 8. Kxf1 d6 9. Nf3 Bg7 10. g3 O-O"
+   }
+  ]
+ },
+ {
+  "id": "bogoindisch",
+  "name": "Bogoljubow-Indisch",
+  "side": "black",
+  "trunk": "1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+",
+  "description": "Wenn Weiß Sc3 meidet, gibt Schwarz trotzdem Schach mit dem Läufer und entwickelt sich schnell.",
+  "lines": [
+   {
+    "id": "de7",
+    "name": "Mit 4…De7",
+    "moves": "1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Qe7 5. g3 Nc6 6. Bg2 Bxd2+ 7. Nbxd2 d6"
+   }
+  ]
+ },
+ {
+  "id": "gegen-englisch",
+  "name": "Gegen Englisch",
+  "side": "black",
+  "trunk": "1. c4 e5",
+  "description": "Gegen Englisch spielt Schwarz einfach 1…e5 – ein umgekehrter Sizilianer.",
+  "lines": [
+   {
+    "id": "vierspringer",
+    "name": "Vierspringer-Aufbau",
+    "moves": "1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 d5 5. cxd5 Nxd5 6. Bg2 Nb6 7. O-O Be7"
+   },
+   {
+    "id": "g3",
+    "name": "Gegen 2.g3",
+    "moves": "1. c4 e5 2. g3 Nf6 3. Bg2 d5 4. cxd5 Nxd5 5. Nc3 Nb6 6. Nf3 Nc6"
+   }
+  ]
+ },
+ {
+  "id": "gegen-reti",
+  "name": "Gegen Réti",
+  "side": "black",
+  "trunk": "1. Nf3 d5",
+  "description": "Gegen 1.Sf3 nimmt Schwarz mit d5 das Zentrum und entwickelt sich ruhig.",
+  "lines": [
+   {
+    "id": "kia",
+    "name": "Gegen den Königsindischen Angriff",
+    "moves": "1. Nf3 d5 2. g3 Nf6 3. Bg2 c6 4. O-O Bg4 5. d3 Nbd7 6. Nbd2 e5"
+   },
+   {
+    "id": "c4",
+    "name": "Gegen 2.c4",
+    "moves": "1. Nf3 d5 2. c4 d4 3. e3 Nc6 4. exd4 Nxd4 5. Nxd4 Qxd4"
+   }
+  ]
+ }
+]

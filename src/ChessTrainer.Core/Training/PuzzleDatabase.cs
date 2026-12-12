@@ -125,6 +125,29 @@ public sealed class PuzzleDatabase : IDisposable
         return _byId.TryGetValue(id, out int index) ? Read(index) : null;
     }
 
+    public int RatingAt(int index) => _ratings[index];
+
+    public Puzzle At(int index) => Read(index);
+
+    /// <summary>Every puzzle that comes from a named opening, with its start position and Lichess opening tag.</summary>
+    public IEnumerable<(int Index, string Fen, string Tag)> OpeningPuzzles()
+    {
+        // A stream of its own, so puzzles can be picked while this runs.
+        using var file = new FileStream(_file.Name, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan);
+        if (Count > 0) file.Seek(_offsets[0], SeekOrigin.Begin);
+        var head = new byte[20];
+        var text = new byte[ushort.MaxValue];
+        for (int i = 0; i < Count; i++)
+        {
+            file.ReadExactly(head);
+            int length = head[18] | head[19] << 8;
+            file.ReadExactly(text, 0, length);
+            if (length == 0 || text[length - 1] == '|') continue; // no opening
+            var parts = Encoding.UTF8.GetString(text, 0, length).Split('|');
+            if (parts.Length > 3) yield return (i, parts[1], parts[3]);
+        }
+    }
+
     private bool HasTheme(int i, int theme) =>
         theme < 64 ? (_themesLow[i] & (1UL << theme)) != 0 : (_themesHigh[i] & (1UL << (theme - 64))) != 0;
 

@@ -76,6 +76,7 @@ public partial class MainWindow : Window
     {
         _db?.Dispose();
         _db = null;
+        _mistakes = null;
         if (File.Exists(App.PuzzlePath))
         {
             NoDatabaseText.Text = "Rätsel werden geladen …";
@@ -90,6 +91,16 @@ public partial class MainWindow : Window
         RefreshDaily();
         RefreshPractice();
         RushButton.IsEnabled = _db != null;
+        RefreshPunish();
+        if (_db is not { } db) return;
+        try
+        {
+            var mistakes = await Task.Run(() => OpeningMistakes.Build(db));
+            if (_db != db) return;
+            _mistakes = mistakes;
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException) { return; }
+        RefreshPunish();
     }
 
     private void RefreshThemes()
@@ -141,7 +152,11 @@ public partial class MainWindow : Window
     /// <summary>Drives the window for <c>--screenshot</c> (development only).</summary>
     internal void RunSnapshotAction(string action)
     {
-        if (action == "tab:traps") TabTraps.IsChecked = true;
+        if (action == "tab:traps") ShowTrapList();
+        else if (action == "tab:punish") TabPunish.IsChecked = true;
+        else if (action == "punish") OnStartPunish(this, new RoutedEventArgs());
+        else if (action.StartsWith("punish:")) StartPunish([Openings.All.First(o => o.Id == action[7..])]);
+        else if (action == "choosepunish") OnChoosePunish(this, new RoutedEventArgs());
         else if (action == "tab:openings") TabOpenings.IsChecked = true;
         else if (action == "onboard") ShowOnboarding(first: true);
         else if (action.StartsWith("wiz:")) WizardSnapshot(action[4..]);
@@ -234,6 +249,7 @@ public partial class MainWindow : Window
         RefreshPractice();
         RefreshPlay();
         RefreshOpenings();
+        RefreshPunish();
         RefreshStats();
     }
 
@@ -243,7 +259,7 @@ public partial class MainWindow : Window
         PieceColor? color = TrapColorWhite.IsChecked == true ? PieceColor.White : TrapColorBlack.IsChecked == true ? PieceColor.Black : null;
         if (TrapOpenMine.IsChecked == true)
         {
-            var mine = ChosenOpenings;
+            var mine = PunishOpenings;
             return AllTraps.Where(t => (color == null || t.ToPuzzle().SolverColor == color) && mine.Any(o => o.Contains(t))).ToList();
         }
         string? first = TrapOpenE4.IsChecked == true ? "e4" : TrapOpenD4.IsChecked == true ? "d4" : TrapOpenOther.IsChecked == true ? "" : null;
@@ -279,7 +295,8 @@ public partial class MainWindow : Window
         if (TacticsPage == null || PlayPage == null) return; // during start-up
         OpeningsPage.Visibility = TabOpenings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         TacticsPage.Visibility = TabTactics.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        TrapsPage.Visibility = TabTraps.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PunishPage.Visibility = TabPunish.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        TrapsPage.Visibility = Visibility.Collapsed;
         PracticePage.Visibility = TabPractice.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PlayPage.Visibility = TabPlay.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         StatsPage.Visibility = TabStats.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -300,6 +317,7 @@ public partial class MainWindow : Window
         _opening = null;
         _queueOpening = null;
         _mixed = null;
+        _direct = false;
         _dailyPuzzleShown = null;
         _showingWhy = false;
         StopRush();

@@ -45,18 +45,20 @@
                                     <TextBlock Text="Wertung" Foreground="{StaticResource Muted}" FontSize="11"/>
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="TabOpenings" GroupName="Page" Style="{StaticResource Tile}" Margin="4,0,4,0" Checked="OnTabChanged">
+                            <RadioButton x:Name="TabPunish" GroupName="Page" Style="{StaticResource Tile}" Margin="4,0,4,0" Checked="OnTabChanged">
+                                <StackPanel>
+                                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="20">
+                                        <TextBlock Text="Fallen &amp; Fehler" FontSize="15" FontWeight="SemiBold"/>
+                                    </Viewbox>
+                                    <TextBlock x:Name="TrapRatingText" FontSize="24" FontWeight="Bold"/>
+                                    <TextBlock Text="Wertung" Foreground="{StaticResource Muted}" FontSize="11"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="TabOpenings" GroupName="Page" Style="{StaticResource Tile}" Margin="4,0,0,0" Checked="OnTabChanged">
                                 <StackPanel>
                                     <TextBlock Text="Eröffnungen" FontSize="15" FontWeight="SemiBold"/>
                                     <TextBlock x:Name="OpeningsCountText" FontSize="24" FontWeight="Bold"/>
                                     <TextBlock Text="gelernt" Foreground="{StaticResource Muted}" FontSize="11"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="TabTraps" GroupName="Page" Style="{StaticResource Tile}" Margin="4,0,0,0" Checked="OnTabChanged">
-                                <StackPanel>
-                                    <TextBlock Text="Fallen" FontSize="15" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="TrapRatingText" FontSize="24" FontWeight="Bold"/>
-                                    <TextBlock Text="Wertung" Foreground="{StaticResource Muted}" FontSize="11"/>
                                 </StackPanel>
                             </RadioButton>
                         </UniformGrid>
@@ -123,6 +125,45 @@
                             </ListBox>
                         </DockPanel>
 
+                        <!-- Punishing mistakes in the own openings -->
+                        <DockPanel x:Name="PunishPage" Visibility="Collapsed">
+                            <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="Du spielst" Width="78" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                                    <RadioButton x:Name="PunishBoth" GroupName="PunishColor" Style="{StaticResource Chip}" Content="Beide" IsChecked="True" Checked="OnPunishFilter"/>
+                                    <RadioButton x:Name="PunishWhite" GroupName="PunishColor" Style="{StaticResource Chip}" Content="Weiß" Checked="OnPunishFilter"/>
+                                    <RadioButton x:Name="PunishBlack" GroupName="PunishColor" Style="{StaticResource Chip}" Content="Schwarz" Checked="OnPunishFilter"/>
+                                </StackPanel>
+                                <Button x:Name="StartPunishButton" Content="Start" Style="{StaticResource Primary}" Click="OnStartPunish"/>
+                                <Button x:Name="PunishOneButton" Content="Nur die markierte Eröffnung" Margin="0,8,0,0" Click="OnStartPunishOne"/>
+                                <UniformGrid Columns="2" Margin="0,8,0,0">
+                                    <Button Content="Eröffnungen auswählen" Margin="0,0,4,0" Click="OnChoosePunish"/>
+                                    <Button Content="Einzelne Fallen" Margin="4,0,0,0" Click="OnShowTraps"/>
+                                </UniformGrid>
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,8"
+                                       Text="Du landest direkt in einer Stellung aus deinen Eröffnungen. Dein Gegner macht einen Fehler oder tappt in eine Falle – bestrafe ihn!"/>
+                            <TextBlock x:Name="NoPunishText" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+                            <ListBox x:Name="PunishList" MouseDoubleClick="OnStartPunishOne">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Tag="{Binding Opening}" Click="OnEditPunishRow" Padding="8,6" Margin="8,0,0,0"
+                                                    VerticalAlignment="Center" ToolTip="Fallen dieser Eröffnung auswählen">
+                                                <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets"/>
+                                            </Button>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Percent}" Foreground="{Binding PercentBrush}" VerticalAlignment="Center"
+                                                       ToolTip="Ohne Fehler und ohne Tipp bestraft"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="12"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+
                         <!-- Openings -->
                         <DockPanel x:Name="OpeningsPage" Visibility="Collapsed">
                             <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
@@ -176,6 +217,7 @@
                         <DockPanel x:Name="TrapsPage" Visibility="Collapsed">
                             <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
                                 <Button Content="Falle üben" Style="{StaticResource Primary}" Click="OnPlayTrap"/>
+                                <Button Content="Zurück zu „Fallen &amp; Fehler“" Margin="0,8,0,0" Click="OnLeaveTraps"/>
                                 <UniformGrid Columns="2" Margin="0,8,0,0">
                                     <Button Content="Eigene Falle erstellen" Margin="0,0,4,0" Click="OnNewTrap"/>
                                     <Button x:Name="DeleteTrapButton" Content="Eigene löschen" Margin="4,0,0,0" Click="OnDeleteTrap"/>
@@ -194,7 +236,7 @@
                                     <TextBlock Text="Eröffnung" Width="78" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
                                     <RadioButton x:Name="TrapOpenAll" GroupName="TrapOpen" Style="{StaticResource Chip}" Content="Alle" IsChecked="True" Checked="OnTrapFilter"/>
                                     <RadioButton x:Name="TrapOpenMine" GroupName="TrapOpen" Style="{StaticResource Chip}" Content="Meine" Checked="OnTrapFilter"
-                                                 ToolTip="Nur Fallen in den Eröffnungen, die du ausgewählt hast"/>
+                                                 ToolTip="Nur Fallen in den Eröffnungen, die du bei „Fallen &amp; Fehler“ ausgewählt hast"/>
                                     <RadioButton x:Name="TrapOpenE4" GroupName="TrapOpen" Style="{StaticResource Chip}" Content="1.e4" Checked="OnTrapFilter"/>
                                     <RadioButton x:Name="TrapOpenD4" GroupName="TrapOpen" Style="{StaticResource Chip}" Content="1.d4" Checked="OnTrapFilter"/>
                                     <RadioButton x:Name="TrapOpenOther" GroupName="TrapOpen" Style="{StaticResource Chip}" Content="Andere" Checked="OnTrapFilter"/>

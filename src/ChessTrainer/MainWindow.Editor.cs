@@ -106,7 +106,7 @@ public partial class MainWindow
             SaveProgress();
             CheckAchievements();
             OnBackToMenu(sender, e);
-            TabTraps.IsChecked = true;
+            ShowTrapList();
             TrapList.SelectedItem = ((IEnumerable<TrapRow>)TrapList.ItemsSource).FirstOrDefault(r => r.Trap == trap);
             TrapList.ScrollIntoView(TrapList.SelectedItem);
         }

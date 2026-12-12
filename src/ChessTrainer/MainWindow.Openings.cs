@@ -62,14 +62,18 @@ public partial class MainWindow
         "e4" => "Königsbauer", "d4" => "Damenbauer", "c4" => "Englisch", "Nf3" => "Réti", _ => ""
     };
 
-    private void ShowOnboarding(bool first, Opening? edit = null)
+    /// <summary>Whether the choice is the one for punishing mistakes (else the one for learning theory).</summary>
+    private bool _onboardPunish;
+
+    private void ShowOnboarding(bool first, Opening? edit = null, bool punish = false)
     {
         _onboardFirst = first;
+        _onboardPunish = punish;
         _generation++;
         _opening = null;
         _queueOpening = null;
-        _onboardChosen = [.. _progress.ChosenOpenings ?? []];
-        _onboardDisabled = [.. _progress.DisabledOpeningParts];
+        _onboardChosen = [.. (punish ? _progress.PunishOpenings : _progress.ChosenOpenings) ?? []];
+        _onboardDisabled = [.. punish ? _progress.DisabledPunishParts : _progress.DisabledOpeningParts];
         OnboardSkip.Content = first ? "Später auswählen" : "Abbrechen";
         _wizard.Clear();
         _wizard.Add(new WizardStep(null, null));
@@ -127,7 +131,8 @@ public partial class MainWindow
         UIElement content;
         if (step.Color is not { } color)
         {
-            OnboardTitle.Text = _onboardFirst ? "Willkommen! Welche Farbe willst du üben?" : "Eröffnungen auswählen: welche Farbe?";
+            OnboardTitle.Text = _onboardFirst ? "Willkommen! Welche Farbe willst du üben?"
+                : _onboardPunish ? "Fallen & Fehler: welche Farbe?" : "Eröffnungen lernen: welche Farbe?";
             OnboardHint.Text = "Du kannst danach auch die andere Farbe dazunehmen und alles später ändern." + mouse;
             var tiles = new List<Border>();
             foreach (var c in new[] { PieceColor.White, PieceColor.Black })
@@ -160,7 +165,8 @@ public partial class MainWindow
         else if (step.OpeningId is not { } openingId)
         {
             OnboardTitle.Text = $"{Notation.ColorName(color)} · {(color == PieceColor.White ? "1." : "gegen 1.")}{Notation.German(move)}";
-            OnboardHint.Text = "Klick auf ein Bild, um die Eröffnung auszuwählen (✓). Mit dem Stift wählst du ihre Varianten und Fallen." + mouse;
+            OnboardHint.Text = "Klick auf ein Bild, um die Eröffnung auszuwählen (✓). Mit dem Stift wählst du ihre " +
+                                (_onboardPunish ? "Fallen." : "Varianten und Fallen.") + mouse;
             var tiles = new List<Border>();
             foreach (var opening in Openings.All.Where(o => o.Side == color && o.FirstMove == move))
             {
@@ -192,6 +198,7 @@ public partial class MainWindow
     /// <summary>"3 von 4 Varianten · 2 Fallen" with what is switched on.</summary>
     private string PartsText(Opening opening)
     {
+        if (_onboardPunish) return PunishText(opening, PunishableTraps(opening).Count(t => !_onboardDisabled.Contains(Opening.TrapPart(opening, t))));
         int lines = opening.Lines.Count(l => !_onboardDisabled.Contains(Opening.LinePart(opening, l)));
         int traps = opening.Traps.Count(t => !_onboardDisabled.Contains(Opening.TrapPart(opening, t)));
         string lineText = lines == opening.Lines.Count
@@ -207,7 +214,8 @@ public partial class MainWindow
     private UIElement OpeningPartsPage(Opening opening)
     {
         OnboardTitle.Text = $"{opening.Name}: Was willst du üben?";
-        OnboardHint.Text = "Alles ist an (✓). Klick auf ein Bild schaltet eine Variante oder Falle aus oder wieder an." +
+        OnboardHint.Text = (_onboardPunish ? "Fehler-Stellungen kommen immer. Klick auf ein Bild schaltet eine Falle aus oder wieder an."
+                               : "Alles ist an (✓). Klick auf ein Bild schaltet eine Variante oder Falle aus oder wieder an.") +
                            " Mit den seitlichen Maustasten gehst du zurück und vor.";
         bool flipped = opening.Side == PieceColor.Black;
         var page = new StackPanel();
@@ -228,7 +236,7 @@ public partial class MainWindow
         ShowChosen();
         page.Children.Add(chosen);
 
-        page.Children.Add(Header("Varianten"));
+        if (!_onboardPunish) page.Children.Add(Header("Varianten"));
         var lineTiles = opening.Lines.Select(line =>
         {
             string part = Opening.LinePart(opening, line);
@@ -237,10 +245,11 @@ public partial class MainWindow
                 !_onboardDisabled.Contains(part), () => TogglePart(tile!, part));
             return tile;
         }).ToList();
-        page.Children.Add(TileGrid(lineTiles, pictures: true));
+        if (!_onboardPunish) page.Children.Add(TileGrid(lineTiles, pictures: true));
 
         page.Children.Add(Header("Fallen"));
-        if (opening.Traps.Count == 0)
+        var traps = _onboardPunish ? PunishableTraps(opening).ToList() : opening.Traps;
+        if (traps.Count == 0)
             page.Children.Add(new TextBlock
             {
                 Text = "Zu dieser Eröffnung gibt es noch keine Fallen.", Foreground = (Brush)FindResource("Muted"),
@@ -248,7 +257,7 @@ public partial class MainWindow
             });
         else
         {
-            var trapTiles = opening.Traps.Select(trap =>
+            var trapTiles = traps.Select(trap =>
             {
                 string part = Opening.TrapPart(opening, trap);
                 var puzzle = trap.ToPuzzle();
@@ -398,11 +407,22 @@ public partial class MainWindow
 
     private void OnOnboardDone(object sender, RoutedEventArgs e)
     {
-        _progress.ChosenOpenings = Openings.All.Where(o => _onboardChosen.Contains(o.Id)).Select(o => o.Id).ToList();
-        _progress.DisabledOpeningParts = new HashSet<string>(_onboardDisabled, StringComparer.Ordinal);
+        var chosen = Openings.All.Where(o => _onboardChosen.Contains(o.Id)).Select(o => o.Id).ToList();
+        // The first choice is the start for both; after that each has its own.
+        if (_onboardPunish || _onboardFirst)
+        {
+            _progress.PunishOpenings = [.. chosen];
+            _progress.DisabledPunishParts = _onboardDisabled.Where(p => p.StartsWith("trap:", StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+        }
+        if (!_onboardPunish)
+        {
+            _progress.ChosenOpenings = chosen;
+            _progress.DisabledOpeningParts = new HashSet<string>(_onboardDisabled, StringComparer.Ordinal);
+        }
         SaveProgress();
+        bool toPunish = _onboardPunish || _onboardFirst;
         LeaveOnboarding();
-        if (_progress.ChosenOpenings.Count > 0) TabOpenings.IsChecked = true;
+        if (chosen.Count > 0) (toPunish ? TabPunish : TabOpenings).IsChecked = true;
     }
 
     private void OnOnboardSkip(object sender, RoutedEventArgs e)

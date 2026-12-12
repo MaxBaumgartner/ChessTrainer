@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Data\traps.json" LogicalName="ChessTrainer.Core.Data.traps.json" />
+    <EmbeddedResource Include="Data\opening-tags.json" LogicalName="ChessTrainer.Core.Data.opening-tags.json" />
     <EmbeddedResource Include="Data\openings.json" LogicalName="ChessTrainer.Core.Data.openings.json" />
   </ItemGroup>
 

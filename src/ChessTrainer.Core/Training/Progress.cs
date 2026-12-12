@@ -60,6 +60,16 @@ public sealed class Progress
     public Dictionary<string, DateTime> Achievements { get; set; } = new(StringComparer.Ordinal);
 
     // Openings.
+    /// <summary>Openings whose mistakes and traps the player wants to punish; null until chosen (see <see cref="MigrateOpenings"/>).</summary>
+    public List<string>? PunishOpenings { get; set; }
+    /// <summary>Traps switched off for punishing ("trap:opening/trap").</summary>
+    public HashSet<string> DisabledPunishParts { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Mistakes punished per opening.</summary>
+    public Dictionary<string, ThemeScore> PunishScores { get; set; } = new(StringComparer.Ordinal);
+
+    public IEnumerable<TrapDefinition> PunishTraps(Opening opening) =>
+        opening.Traps.Where(t => t.ToPuzzle().SolverColor == opening.Side && !DisabledPunishParts.Contains(Opening.TrapPart(opening, t)));
+
     /// <summary>Openings the player chose to learn; null until the first-start choice was made.</summary>
     public List<string>? ChosenOpenings { get; set; }
     /// <summary>Clean runs per variation ("opening/line"), no mistake and no hint.</summary>
@@ -95,9 +105,17 @@ public sealed class Progress
         if (clean) OpeningRuns[key] = OpeningRuns.GetValueOrDefault(key) + 1;
     }
 
-    /// <summary>Older versions counted runs per opening: those count for its first variation.</summary>
+    /// <summary>
+    /// Older versions counted runs per opening: those count for its first variation. They also had one choice of
+    /// openings for everything: it is the start of the separate choice for punishing mistakes.
+    /// </summary>
     public void MigrateOpenings()
     {
+        if (PunishOpenings == null && ChosenOpenings != null)
+        {
+            PunishOpenings = [.. ChosenOpenings];
+            DisabledPunishParts = DisabledOpeningParts.Where(p => p.StartsWith("trap:", StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+        }
         foreach (var key in OpeningRuns.Keys.Where(k => !k.Contains('/')).ToList())
         {
             var opening = Openings.All.FirstOrDefault(o => o.Id == key);
@@ -144,7 +162,14 @@ public sealed class Progress
         if (trap)
         {
             TrapRating = Math.Max(100, rating + change);
-            if (score >= 1) SolvedTraps.Add(puzzle.Id);
+            if (puzzle.Source == PuzzleSource.Opening)
+            {
+                string opening = puzzle.Opening ?? "";
+                if (!PunishScores.TryGetValue(opening, out var punish)) PunishScores[opening] = punish = new ThemeScore();
+                punish.Tried++;
+                if (score >= 1) punish.Solved++;
+            }
+            else if (score >= 1) SolvedTraps.Add(puzzle.Id);
         }
         else
         {
@@ -159,7 +184,8 @@ public sealed class Progress
             else CleanStreak = 0;
         }
         AddPoint(trap ? TrapHistory : PuzzleHistory, new RatingPoint(nowUtc, trap ? TrapRating : PuzzleRating));
-        foreach (string theme in puzzle.Themes)
+        // The theme percentages belong to the tactics puzzles.
+        foreach (string theme in puzzle.Source == PuzzleSource.Opening ? [] : puzzle.Themes)
         {
             if (!Themes.TryGetValue(theme, out var stats)) Themes[theme] = stats = new ThemeScore();
             stats.Tried++;

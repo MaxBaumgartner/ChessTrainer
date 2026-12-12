@@ -3,7 +3,8 @@ using ChessTrainer.Core.Chess;
 
 namespace ChessTrainer.Core.Training;
 
-public enum PuzzleSource { Lichess, Trap, OwnTrap }
+/// <summary>Opening: a Lichess puzzle used as a mistake in one of the player's openings (counts for the trap rating).</summary>
+public enum PuzzleSource { Lichess, Trap, OwnTrap, Opening }
 
 /// <summary>
 /// A puzzle as Lichess stores one: <see cref="Fen"/> is the position before the opponent's last move, the first of
@@ -18,11 +19,11 @@ public sealed record Puzzle(
     IReadOnlyList<string> Themes,
     PuzzleSource Source = PuzzleSource.Lichess)
 {
-    /// <summary>For traps: the trap's name, e.g. "Fried Liver".</summary>
+    /// <summary>For traps: the trap's name, e.g. "Fried Liver"; for opening mistakes: the opening's name.</summary>
     public string? Name { get; init; }
     /// <summary>For traps: what the trap is about, shown after solving.</summary>
     public string? Description { get; init; }
-    /// <summary>For traps: the opening, e.g. "Italienisch".</summary>
+    /// <summary>For traps: the opening, e.g. "Italienisch"; for opening mistakes: the opening's id.</summary>
     public string? Opening { get; init; }
 
     /// <summary>The solver's colour: the side to move after the opponent's first move.</summary>

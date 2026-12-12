@@ -170,6 +170,11 @@ public partial class MainWindow
             TrainTitle.Text = trap.Name;
             TrainSubtitle.Text = (trap.Own ? "Eigene Falle" : "Eröffnungsfalle") + (trap.Opening.Length > 0 ? " · " + trap.Opening : "");
         }
+        else if (puzzle.Source == PuzzleSource.Opening)
+        {
+            TrainTitle.Text = practiceOnly ? "Fehler bestrafen (Übung)" : "Fehler bestrafen";
+            TrainSubtitle.Text = puzzle.Name ?? "";
+        }
         else if (_rush is { } rush)
         {
             TrainTitle.Text = "Puzzle Rush";
@@ -196,8 +201,22 @@ public partial class MainWindow
         NextButton.Content = nextLabel;
         UpdateButtons();
 
-        // Traps show their opening move by move, tactics just the position.
-        if (trap != null)
+        // Traps show their opening move by move, tactics just the position. "Punish the mistake" goes straight to it.
+        if (trap != null && _direct)
+        {
+            _listStart = Position.Start;
+            _listPrefix = [];
+            var position = Position.Start;
+            foreach (var move in San.PlayLine(Position.Start, San.Tokens(trap.Setup)).Moves)
+            {
+                _listPrefix.Add(San.ToSan(position, move));
+                position = position.Play(move);
+            }
+            Board.Show(position);
+            MoveListText.Text = Notation.MoveList(_listStart, _listPrefix);
+            if (!await Wait(700, generation)) return;
+        }
+        else if (trap != null)
         {
             var (moves, _) = San.PlayLine(Position.Start, San.Tokens(trap.Setup));
             _listStart = Position.Start;
@@ -232,7 +251,7 @@ public partial class MainWindow
         ShowMove(before, _session.LastMove);
         Board.Interactive = _session.SolverColor;
         SetStatus($"{Notation.ColorName(_session.SolverColor)} ist am Zug",
-            trap != null ? "Dein Gegner hat gerade einen Fehler gemacht. Bestrafe ihn!" : "Finde den besten Zug.", null);
+            isTrap ? "Dein Gegner hat gerade einen Fehler gemacht. Bestrafe ihn!" : "Finde den besten Zug.", null);
         UpdateButtons();
     }
 
@@ -370,7 +389,7 @@ public partial class MainWindow
         if (trap == null)
         {
             var themes = puzzle.Themes.Where(ThemeNames.IsTrainable).Select(ThemeNames.Display);
-            TrainSubtitle.Text = $"Rätsel-Wertung {puzzle.Rating} · {string.Join(", ", themes)}";
+            TrainSubtitle.Text = (puzzle.Source == PuzzleSource.Opening ? puzzle.Name : $"Rätsel-Wertung {puzzle.Rating}") + $" · {string.Join(", ", themes)}";
         }
         else if (trap.Description.Length > 0)
         {

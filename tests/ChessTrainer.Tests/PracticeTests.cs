@@ -150,6 +150,8 @@ public class PracticeTests
             var position = Position.FromFen(endgame.Fen);
             Assert.NotEmpty(position.LegalMoves());
             Assert.False(position.IsCheck);
+            // The side that just moved must not stand in check either, or its king could be taken.
+            Assert.False(position.IsAttacked(position.KingSquare(position.SideToMove.Other()), position.SideToMove));
             Assert.Null(GameRules.Result([position]));
         }
     }

@@ -1,6 +1,6 @@
 # Schachtrainer
 
-Eine Windows-App zum Schach-Üben – offline, ohne Online-Partien.
+Eine Windows-App zum Schach-Üben – offline; nur die eigenen chess.com-Partien holt sie auf Wunsch aus dem Internet.
 
 - **Taktik-Rätsel** aus der freien Lichess-Rätseldatenbank: Themen auswählen (Gabel, Fesselung, Matt in 2 …), eigene Rätsel-Wertung. Der Wertungsbereich folgt automatisch deiner Wertung (bis 250 darüber) oder wird fest eingestellt. Auf Wunsch kommen schwache Themen (wenig Prozent gelöst) viel öfter. Im Rätsel stehen seine Wertung und deine.
 - **Tägliches Rätsel** mit Serie (🔥 Tage am Stück).
@@ -13,6 +13,8 @@ Eine Windows-App zum Schach-Üben – offline, ohne Online-Partien.
 - **Aussehen**: 28 Figurensätze – 9 eigene (Standard, Zeitung, Holz, Metall, Glas, Neon, 8-Bit, Buchstaben, Blind) und 19 freie Sätze von Lichess (CBurnett, Merida, California, …) und 14 Bretter (Grün, Braun, Holz, Walnuss, Marmor, Metall, Eismeer, Ozean, Himmel, Lila, Rosa, Nacht, Zeitung, 8-Bit), Koordinaten und Zug-Punkte abschaltbar. Rechtsklick markiert Felder (rot), Rechtsklick und Ziehen zeichnet Pfeile (gelb).
 - **Üben**: Puzzle Rush (3 Minuten, 5 Minuten oder Überleben – immer schwerer, drei Fehler und Schluss), Koordinaten-Training (10, 15 oder 20 Sekunden) und Blind-Quiz (Stellung merken, dann „Wo steht der schwarze König?“).
 - **Spielen gegen Stockfish**: 8 Stufen von Anfänger (≈ 500) bis volle Stärke, Zug zurück und Tipp. Endspiele gegen die volle Stärke: Dame, Turm, zwei Türme, zwei Läufer, Bauer zur Dame.
+- **Partien von chess.com**: Benutzernamen eingeben (ohne Login), die fertigen Partien werden geladen. Stockfish analysiert sie auf dem eigenen PC: Genauigkeit für beide Seiten, Bewertungsbalken, Verlaufskurve, bester Zug als Pfeil und ein Urteil pro Zug von „Brillant“ bis „Patzer“ (eigene Regeln, also nicht immer gleich wie auf chess.com). Einmal analysierte Partien öffnen sich sofort, auch ohne Internet.
+- **Eigene Patzer als Rätsel**: Stellungen, in denen du in deinen Partien danebengegriffen hast, kommen etwa bei jedem vierten Rätsel (abschaltbar, ohne Wertung).
 - **„Warum war mein Zug falsch?“**: Nach einem Fehler im Rätsel zeigt Stockfish die Widerlegung.
 - **Fortschritt**: Wertung für Taktik und Fallen mit Verlaufskurve, Prozent gelöst pro Thema, Rekorde, 27 Erfolge. Falsch gelöste Rätsel kommen nach 1, 3, 7, 14 und 30 Tagen wieder.
 
@@ -24,11 +26,13 @@ dotnet test
 dotnet run --project src/ChessTrainer
 ```
 
-Braucht das .NET 10 SDK. Daten (Fortschritt, eigene Fallen, Rätsel, Stockfish) liegen unter `%LOCALAPPDATA%\ChessTrainer`.
+Braucht das .NET 10 SDK. Daten (Fortschritt, eigene Fallen, geladene Partien, Rätsel, Stockfish) liegen unter `%LOCALAPPDATA%\ChessTrainer`.
 
 ## Quellen
 
 - Rätsel: [Lichess-Rätseldatenbank](https://database.lichess.org/#puzzles), CC0.
+- Partien: [öffentliche API von chess.com](https://www.chess.com/news/view/published-data-api); gesendet wird nur der eingegebene Benutzername.
+- Formeln für Gewinnchance und Genauigkeit: [Lichess](https://lichess.org/page/accuracy).
 - Engine: [Stockfish](https://stockfishchess.org/), GPLv3 – wird auf Wunsch in der App von den offiziellen GitHub-Releases geladen und ist nicht Teil dieses Repos. Die App spricht mit ihr nur über das UCI-Protokoll (eigener Prozess).
 - Lichess-Figurensätze: Urheber und Lizenzen in [LIZENZEN.md](LIZENZEN.md).
 - Eigene Figuren und Bretter: im Code gezeichnet (Schriftart *Segoe UI Symbol* aus Windows, eigene 8-Bit-Figuren, Holz/Marmor/Metall aus Rauschen), keine Bilddateien.

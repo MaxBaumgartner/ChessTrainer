@@ -88,6 +88,9 @@ public sealed class BoardView : FrameworkElement
     /// <summary>An arrow (hint or solution), drawn from square to square.</summary>
     public Move? Arrow { get; set { field = value; InvalidateVisual(); } }
 
+    /// <summary>A round sign on the corner of a square, for a judged move.</summary>
+    public (int Square, string Symbol, Color Color)? Badge { get; set { field = value; InvalidateVisual(); } }
+
     /// <summary>Shows a position; with a move, the moving piece slides there.</summary>
     public void Show(Position position, Move? animate = null)
     {
@@ -200,6 +203,7 @@ public sealed class BoardView : FrameworkElement
             DrawPiece(dc, _animPiece, new Rect(from.X + (to.X - from.X) * t, from.Y + (to.Y - from.Y) * t, s, s));
         }
         if (Arrow is { } arrow) DrawArrow(dc, arrow, s);
+        if (Badge is { } badge) DrawBadge(dc, badge.Square, badge.Symbol, badge.Color, s);
         foreach (var (from, to) in _userArrows) DrawArrow(dc, new Move(from, to), s, UserArrowBrush);
         if (_rightFrom >= 0 && SquareAt(_rightPoint) is int over && over >= 0 && over != _rightFrom)
             DrawArrow(dc, new Move(_rightFrom, over), s, UserArrowBrush);
@@ -226,6 +230,20 @@ public sealed class BoardView : FrameworkElement
             dc.DrawText(rankText, new Point(rankRect.X + s * 0.05, rankRect.Y + s * 0.02));
         }
     }
+
+    private void DrawBadge(DrawingContext dc, int square, string symbol, Color color, double s)
+    {
+        var rect = SquareRect(square);
+        double r = s * 0.2, board = s * 8;
+        // Stays inside the board at its edges.
+        var center = new Point(Math.Min(rect.Right - r * 0.35, board - r - 1), Math.Max(rect.Top + r * 0.35, r + 1));
+        dc.DrawEllipse(new SolidColorBrush(color), new Pen(Brushes.White, Math.Max(1, s * 0.02)), center, r, r);
+        var text = new FormattedText(symbol, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, BadgeFace, r * 1.15,
+            Brushes.White, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        dc.DrawText(text, new Point(center.X - text.Width / 2, center.Y - text.Height / 2));
+    }
+
+    private static readonly Typeface BadgeFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
 
     private void DrawPiece(DrawingContext dc, Piece piece, Rect rect) => Pieces.Draw(dc, piece, rect);
 

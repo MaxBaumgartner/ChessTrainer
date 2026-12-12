@@ -142,6 +142,12 @@ public sealed class Progress
     public bool AutoRange { get; set; } = true;
     /// <summary>Tactics: themes with the lowest solved share come more often.</summary>
     public bool PreferWeakThemes { get; set; }
+    /// <summary>Tactics: blunders from the player's own games are mixed in.</summary>
+    public bool OwnBlunders { get; set; } = true;
+    /// <summary>Own blunders that were solved without a mistake or hint.</summary>
+    public HashSet<string> SolvedBlunders { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>The chess.com user whose games are shown.</summary>
+    public string? ChessComUser { get; set; }
     public const int AutoAbove = 250;
 
     /// <summary>The automatic range for a rating: from the rating to a bit above, so puzzles are a little hard.</summary>
@@ -156,7 +162,13 @@ public sealed class Progress
     /// </summary>
     public int Record(Puzzle puzzle, double score, DateTime nowUtc)
     {
-        bool trap = puzzle.Source != PuzzleSource.Lichess;
+        if (puzzle.Source == PuzzleSource.OwnGame)
+        {
+            if (score >= 1) SolvedBlunders.Add(puzzle.Id);
+            UpdateMistakes(puzzle, score >= 1, nowUtc);
+            return 0;
+        }
+        bool trap = puzzle.IsTrap;
         int rating = trap ? TrapRating : PuzzleRating;
         int change = EloChange(rating, puzzle.Rating, score, trap ? 24 : PuzzlesPlayed < 30 ? 40 : 20);
         if (trap)

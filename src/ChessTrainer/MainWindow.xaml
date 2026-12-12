@@ -18,7 +18,15 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <TextBlock x:Name="BoardCaption" FontSize="15" Foreground="{StaticResource Muted}" Margin="0,0,0,8"/>
-            <c:BoardView x:Name="Board" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <c:EvalBar x:Name="EvalBarView" Width="30" Margin="0,0,8,0" VerticalAlignment="Top" Visibility="Collapsed"
+                           Height="{Binding ActualHeight, ElementName=Board}"/>
+                <c:BoardView x:Name="Board" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            </Grid>
         </Grid>
 
         <Border Grid.Column="1" Margin="18,0,0,0" Background="{StaticResource Panel}" CornerRadius="10">
@@ -65,6 +73,7 @@
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <RadioButton x:Name="TabPractice" GroupName="Page" Style="{StaticResource Tab}" Content="Schnell-Übungen" Checked="OnTabChanged"/>
                             <RadioButton x:Name="TabPlay" GroupName="Page" Style="{StaticResource Tab}" Content="Spielen" Checked="OnTabChanged"/>
+                            <RadioButton x:Name="TabGames" GroupName="Page" Style="{StaticResource Tab}" Content="Partien" Checked="OnTabChanged"/>
                             <RadioButton x:Name="TabStats" GroupName="Page" Style="{StaticResource Tab}" Content="Statistik" Checked="OnTabChanged"/>
                         </StackPanel>
                     </StackPanel>
@@ -85,6 +94,8 @@
                                 </DockPanel>
                                 <CheckBox x:Name="WeakThemesBox" Content="Schwache Themen zuerst (wenig Prozent = öfter)" Margin="0,0,0,8"
                                           Click="OnWeakThemes" ToolTip="Themen mit wenig Prozent kommen viel öfter, starke nur noch ab und zu"/>
+                                <CheckBox x:Name="OwnBlundersBox" Content="Patzer aus meinen Partien" Margin="0,0,0,8" Click="OnOwnBlunders"
+                                          ToolTip="Etwa jedes vierte Rätsel ist dann eine Stellung, in der du selbst gepatzt hast. Deine Wertung ändert sich dabei nicht."/>
                                 <CheckBox x:Name="AutoRangeBox" Content="Automatisch: ab deiner Wertung bis 250 darüber" Margin="0,0,0,10"
                                           Click="OnAutoRange" ToolTip="Der Bereich wächst mit deiner Wertung mit, damit die Rätsel fordernd bleiben"/>
                                 <Button x:Name="StartTacticsButton" Content="Start" Style="{StaticResource Primary}" Click="OnStartTactics"/>
@@ -252,6 +263,49 @@
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
                                                 <TextBlock Text="{Binding Opening}" Foreground="{StaticResource Muted}" FontSize="12"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+
+                        <!-- Own games from chess.com -->
+                        <DockPanel x:Name="GamesPage" Visibility="Collapsed">
+                            <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                                <ProgressBar x:Name="AnalyseProgress" Height="6" Margin="0,0,0,10" Maximum="1" Visibility="Collapsed"
+                                             Background="#45423E" Foreground="{StaticResource Accent}" BorderThickness="0"/>
+                                <Button x:Name="AnalyseButton" Content="Analysieren" Style="{StaticResource Primary}" Click="OnAnalyse"/>
+                                <UniformGrid Columns="2" Margin="0,8,0,0">
+                                    <Button x:Name="AnalyseAllButton" Content="Alle analysieren" Margin="0,0,4,0" Click="OnAnalyseAll"
+                                            ToolTip="Läuft im Hintergrund, du kannst währenddessen weiterüben"/>
+                                    <Button x:Name="OlderGamesButton" Content="Ältere laden" Margin="4,0,0,0" Click="OnLoadOlder"/>
+                                </UniformGrid>
+                            </StackPanel>
+                            <DockPanel DockPanel.Dock="Top">
+                                <Button x:Name="LoadUserButton" DockPanel.Dock="Right" Content="Laden" Padding="16,6" Margin="8,0,0,0" Click="OnLoadUser"/>
+                                <TextBlock Text="chess.com-Name" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBox x:Name="UserBox" MaxLength="30" VerticalContentAlignment="Center" KeyDown="OnUserKey"/>
+                            </DockPanel>
+                            <TextBlock x:Name="GamesText" DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,8,0,8"/>
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                                <RadioButton x:Name="GamesAll" GroupName="GamesTime" Style="{StaticResource Chip}" Content="Alle" IsChecked="True" Checked="OnGamesFilter"/>
+                                <RadioButton x:Name="GamesRapid" GroupName="GamesTime" Style="{StaticResource Chip}" Content="Schnell" Checked="OnGamesFilter"/>
+                                <RadioButton x:Name="GamesBlitz" GroupName="GamesTime" Style="{StaticResource Chip}" Content="Blitz" Checked="OnGamesFilter"/>
+                                <RadioButton x:Name="GamesBullet" GroupName="GamesTime" Style="{StaticResource Chip}" Content="Bullet" Checked="OnGamesFilter"/>
+                                <RadioButton x:Name="GamesDaily" GroupName="GamesTime" Style="{StaticResource Chip}" Content="Täglich" Checked="OnGamesFilter"/>
+                            </StackPanel>
+                            <ListBox x:Name="GameList" MouseDoubleClick="OnAnalyse" SelectionChanged="OnGameSelected">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Mark}" Foreground="{Binding MarkBrush}" FontSize="18"
+                                                       Width="22" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Accuracy}" Foreground="{StaticResource Accent}" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="Deine Genauigkeit"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </DataTemplate>
@@ -530,6 +584,61 @@
                             <TextBlock x:Name="GameTipText" TextWrapping="Wrap" Margin="0,0,0,12" LineHeight="20" Visibility="Collapsed"/>
                             <TextBlock x:Name="GameMovesText" TextWrapping="Wrap" FontSize="15" LineHeight="22" Foreground="{StaticResource Muted}"/>
                         </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- A game with its moves judged -->
+                <DockPanel x:Name="ReviewPanel" Margin="18" Visibility="Collapsed">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock x:Name="ReviewTitle" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="ReviewSubtitle" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                        <UniformGrid Columns="2">
+                            <Border Style="{StaticResource Card}" Margin="0,0,4,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="WhiteNameText" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="WhiteAccuracyText" FontSize="20" FontWeight="Bold"/>
+                                    <TextBlock Text="Weiß · Genauigkeit" Foreground="{StaticResource Muted}" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="4,0,0,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="BlackNameText" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="BlackAccuracyText" FontSize="20" FontWeight="Bold"/>
+                                    <TextBlock Text="Schwarz · Genauigkeit" Foreground="{StaticResource Muted}" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <DockPanel Margin="0,10,0,0">
+                            <StackPanel DockPanel.Dock="Left" Width="64">
+                                <TextBlock Text="Weiß" FontSize="13" Foreground="{StaticResource Muted}"/>
+                                <TextBlock Text=" " FontSize="15"/>
+                                <TextBlock Text="Schwarz" FontSize="13" Foreground="{StaticResource Muted}"/>
+                            </StackPanel>
+                            <UniformGrid x:Name="ReviewCounts" Rows="1"/>
+                        </DockPanel>
+                        <c:EvalGraph x:Name="ReviewGraph" Margin="0,10,0,0"/>
+                        <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                            <StackPanel MinHeight="62">
+                                <TextBlock x:Name="ReviewMoveText" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="ReviewMoveDetail" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <UniformGrid Columns="4">
+                            <Button Content="⏮" Margin="0,0,4,0" Click="OnReviewFirst" Focusable="False" ToolTip="Anfang"/>
+                            <Button Content="◀" Margin="4,0,4,0" Click="OnReviewBack" Focusable="False" ToolTip="Zug zurück (←)"/>
+                            <Button Content="▶" Margin="4,0,4,0" Click="OnReviewForward" Focusable="False" ToolTip="Zug vor (→)"/>
+                            <Button Content="⏭" Margin="4,0,0,0" Click="OnReviewLast" Focusable="False" ToolTip="Ende"/>
+                        </UniformGrid>
+                        <UniformGrid Columns="2" Margin="0,8,0,0">
+                            <Button Content="Nächster Fehler" Margin="0,0,4,0" Click="OnReviewNextBlunder" Focusable="False"/>
+                            <Button Content="Brett drehen" Margin="4,0,0,0" Click="OnReviewFlip" Focusable="False"/>
+                        </UniformGrid>
+                        <Button Content="Zurück zu den Partien" Margin="0,8,0,0" Click="OnBackToMenu"/>
+                    </StackPanel>
+                    <ScrollViewer Margin="0,10,0,0" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel x:Name="ReviewMoves" Margin="0,0,8,0"/>
                     </ScrollViewer>
                 </DockPanel>
 

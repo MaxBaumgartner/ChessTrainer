@@ -46,15 +46,20 @@ public partial class MainWindow : Window
         MaxRatingBox.Text = _progress.MaxRating.ToString();
         AutoRangeBox.IsChecked = _progress.AutoRange;
         WeakThemesBox.IsChecked = _progress.PreferWeakThemes;
+        OwnBlundersBox.IsChecked = _progress.OwnBlunders;
+        ReviewGraph.Picked += ShowReviewMove;
+        PreviewKeyDown += OnReviewKey;
         ApplyLook();
         Board.MoveRequested += OnBoardMove;
         Board.SquareClicked += OnBoardSquare;
         PreviewMouseDown += OnSideMouseButton;
         Board.Show(Position.Start);
         Loaded += async (_, _) => await OpenDatabaseAsync();
+        Loaded += async (_, _) => await OpenGamesAsync();
         Closed += async (_, _) =>
         {
             SaveProgress();
+            _analysing?.Cancel();
             _db?.Dispose();
             await DisposeEngineAsync();
         };
@@ -171,6 +176,22 @@ public partial class MainWindow : Window
             (action[6..] == "white" ? MixWhite : MixBlack).IsChecked = true;
             OnStartMixed(this, new RoutedEventArgs());
         }
+        else if (action == "tab:games") TabGames.IsChecked = true;
+        else if (action.StartsWith("user:"))
+        {
+            UserBox.Text = action[5..];
+            OnLoadUser(this, new RoutedEventArgs());
+        }
+        else if (action.StartsWith("analyse:"))
+        {
+            GameList.SelectedIndex = int.Parse(action[8..]);
+            OnAnalyse(AnalyseButton, new RoutedEventArgs());
+        }
+        else if (action.StartsWith("ply:")) ShowReviewMove(int.Parse(action[4..]));
+        else if (action.StartsWith("show:") && _review is { } shown)
+            ShowReviewMove((shown.Moves.FirstOrDefault(m => m.Class.ToString() == action[5..])?.Ply ?? -1) + 1);
+        else if (action == "nextblunder") OnReviewNextBlunder(this, new RoutedEventArgs());
+        else if (action == "ownblunder" && NextOwnBlunder() is { } own) StartPuzzle(own, null, "Nächstes Rätsel");
         else if (action == "theory" && _opening is { IsLearnersTurn: true } ts) OpeningMove(ts.TheoryMoves[^1]);
         else if (action.StartsWith("annotate:")) Board.ToggleAnnotation(Square.Parse(action[9..11]), Square.Parse(action[^2..]));
         else if (action == "next") OnNext(this, new RoutedEventArgs());
@@ -250,6 +271,7 @@ public partial class MainWindow : Window
         RefreshPlay();
         RefreshOpenings();
         RefreshPunish();
+        RefreshGames();
         RefreshStats();
     }
 
@@ -298,13 +320,15 @@ public partial class MainWindow : Window
         PunishPage.Visibility = TabPunish.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         TrapsPage.Visibility = Visibility.Collapsed;
         PracticePage.Visibility = TabPractice.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        GamesPage.Visibility = TabGames.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (TabGames.IsChecked == true) OnGamesShown();
         PlayPage.Visibility = TabPlay.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         StatsPage.Visibility = TabStats.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ShowPanel(FrameworkElement panel)
     {
-        foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel, SettingsPanel, ExercisePanel, GamePanel, OpeningPanel })
+        foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel, SettingsPanel, ExercisePanel, GamePanel, OpeningPanel, ReviewPanel })
             p.Visibility = p == panel ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -318,6 +342,7 @@ public partial class MainWindow : Window
         _queueOpening = null;
         _mixed = null;
         _direct = false;
+        CloseReview();
         _dailyPuzzleShown = null;
         _showingWhy = false;
         StopRush();

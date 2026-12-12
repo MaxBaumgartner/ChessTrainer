@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows;
 
 namespace ChessTrainer;
@@ -12,11 +12,14 @@ public partial class App : Application
     public static string ProgressPath => Path.Combine(DataDir, "fortschritt.json");
     public static string OwnTrapsPath => Path.Combine(DataDir, "eigene-fallen.json");
     public static string PuzzlePath => Path.Combine(DataDir, "raetsel.bin");
+    /// <summary>The player's chess.com games and their analyses.</summary>
+    public static string GamesDir => Path.Combine(DataDir, "partien");
     /// <summary>Stockfish, downloaded on request (GPLv3, not part of this program).</summary>
     public static string EngineDir => Path.Combine(DataDir, "stockfish");
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        bool snapshot = e.Args.Length >= 2 && e.Args[0] == "--screenshot";
         DispatcherUnhandledException += (_, args) =>
         {
             try
@@ -25,11 +28,16 @@ public partial class App : Application
                 File.AppendAllText(Path.Combine(DataDir, "fehler.log"), $"{DateTime.Now:s} {args.Exception}\n\n");
             }
             catch (IOException) { }
+            if (snapshot)
+            {
+                // A development run never puts windows on the screen: the log says what was wrong.
+                args.Handled = true;
+                Environment.Exit(3);
+            }
             MessageBox.Show("Ein Fehler ist aufgetreten:\n" + args.Exception.Message, "Schachtrainer", MessageBoxButton.OK, MessageBoxImage.Warning);
             args.Handled = true;
         };
         base.OnStartup(e);
-        bool snapshot = e.Args.Length >= 2 && e.Args[0] == "--screenshot";
         if (!snapshot && !BecomeOnlyInstance())
         {
             Shutdown();

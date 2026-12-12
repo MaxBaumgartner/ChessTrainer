@@ -49,8 +49,16 @@ public partial class MainWindow
         }
         SaveProgress();
         var mask = all ? default : db.Mask(chosen);
+        int sinceOwn = 0;
         Puzzle? Next()
         {
+            // Every fourth puzzle is a blunder of the player's own, when wanted and there are any.
+            if (++sinceOwn >= 4 && NextOwnBlunder() is { } own)
+            {
+                sinceOwn = 0;
+                Remember(own.Id);
+                return own;
+            }
             // Automatic: the range follows the rating after every puzzle; widened when it is empty.
             if (_progress.AutoRange) (min, max) = Progress.AutoBand(_progress.PuzzleRating);
             Puzzle? puzzle = null;
@@ -170,6 +178,11 @@ public partial class MainWindow
             TrainTitle.Text = trap.Name;
             TrainSubtitle.Text = (trap.Own ? "Eigene Falle" : "Eröffnungsfalle") + (trap.Opening.Length > 0 ? " · " + trap.Opening : "");
         }
+        else if (puzzle.Source == PuzzleSource.OwnGame)
+        {
+            TrainTitle.Text = "Dein Patzer";
+            TrainSubtitle.Text = $"Aus deiner Partie {puzzle.Name}";
+        }
         else if (puzzle.Source == PuzzleSource.Opening)
         {
             TrainTitle.Text = practiceOnly ? "Fehler bestrafen (Übung)" : "Fehler bestrafen";
@@ -192,11 +205,11 @@ public partial class MainWindow
         }
         SetStatus("Schau dir die Stellung an …", "", null);
         TrapDescriptionText.Visibility = Visibility.Collapsed;
-        bool isTrap = puzzle.Source != PuzzleSource.Lichess;
-        PuzzleEloText.Text = puzzle.Rating.ToString();
+        bool isTrap = puzzle.IsTrap, isOwn = puzzle.Source == PuzzleSource.OwnGame;
+        PuzzleEloText.Text = isOwn ? "–" : puzzle.Rating.ToString();
         MyEloLabel.Text = isTrap ? "Deine Fallen-Wertung" : "Deine Taktik-Wertung";
         MyEloText.Text = (isTrap ? _progress.TrapRating : _progress.PuzzleRating).ToString();
-        MyEloChange.Text = practiceOnly ? "Übung" : "";
+        MyEloChange.Text = practiceOnly ? "Übung" : isOwn ? "zählt nicht" : "";
         MyEloChange.Foreground = (Brush)FindResource("Muted");
         NextButton.Content = nextLabel;
         UpdateButtons();
@@ -251,7 +264,8 @@ public partial class MainWindow
         ShowMove(before, _session.LastMove);
         Board.Interactive = _session.SolverColor;
         SetStatus($"{Notation.ColorName(_session.SolverColor)} ist am Zug",
-            isTrap ? "Dein Gegner hat gerade einen Fehler gemacht. Bestrafe ihn!" : "Finde den besten Zug.", null);
+            isTrap ? "Dein Gegner hat gerade einen Fehler gemacht. Bestrafe ihn!"
+            : isOwn ? "Hier hast du in der Partie danebengegriffen. Finde den besten Zug!" : "Finde den besten Zug.", null);
         UpdateButtons();
     }
 
@@ -386,7 +400,12 @@ public partial class MainWindow
 
         var puzzle = session.Puzzle;
         var trap = TrapOf(puzzle);
-        if (trap == null)
+        if (puzzle.Source == PuzzleSource.OwnGame)
+        {
+            TrapDescriptionText.Text = $"In der Partie hast du {Notation.German(puzzle.Description ?? "")} gespielt.";
+            TrapDescriptionText.Visibility = Visibility.Visible;
+        }
+        else if (trap == null)
         {
             var themes = puzzle.Themes.Where(ThemeNames.IsTrainable).Select(ThemeNames.Display);
             TrainSubtitle.Text = (puzzle.Source == PuzzleSource.Opening ? puzzle.Name : $"Rätsel-Wertung {puzzle.Rating}") + $" · {string.Join(", ", themes)}";
@@ -404,7 +423,13 @@ public partial class MainWindow
     {
         if (_session is not { } session || _recorded || _practiceOnly) return;
         _recorded = true;
-        bool trap = session.Puzzle.Source != PuzzleSource.Lichess;
+        if (session.Puzzle.Source == PuzzleSource.OwnGame)
+        {
+            _progress.Record(session.Puzzle, session.Score, DateTime.UtcNow);
+            SaveProgress();
+            return;
+        }
+        bool trap = session.Puzzle.IsTrap;
         int before = trap ? _progress.TrapRating : _progress.PuzzleRating;
         int change = _progress.Record(session.Puzzle, session.Score, DateTime.UtcNow);
         _ratingLine = $"{(trap ? "Fallen" : "Taktik")}-Wertung {before} → {before + change} ({(change >= 0 ? "+" : "")}{change})";

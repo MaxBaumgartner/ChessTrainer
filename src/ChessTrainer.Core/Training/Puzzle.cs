@@ -4,7 +4,8 @@ using ChessTrainer.Core.Chess;
 namespace ChessTrainer.Core.Training;
 
 /// <summary>Opening: a Lichess puzzle used as a mistake in one of the player's openings (counts for the trap rating).</summary>
-public enum PuzzleSource { Lichess, Trap, OwnTrap, Opening }
+/// <remarks>OwnGame: a blunder from one of the player's own games; it changes no rating, its difficulty is unknown.</remarks>
+public enum PuzzleSource { Lichess, Trap, OwnTrap, Opening, OwnGame }
 
 /// <summary>
 /// A puzzle as Lichess stores one: <see cref="Fen"/> is the position before the opponent's last move, the first of
@@ -25,6 +26,12 @@ public sealed record Puzzle(
     public string? Description { get; init; }
     /// <summary>For traps: the opening, e.g. "Italienisch"; for opening mistakes: the opening's id.</summary>
     public string? Opening { get; init; }
+
+    /// <summary>Other moves that are as good as the last one of <see cref="Moves"/>.</summary>
+    public IReadOnlyList<string>? Alternatives { get; init; }
+
+    /// <summary>Counts for the trap rating rather than the tactics rating.</summary>
+    [JsonIgnore] public bool IsTrap => Source is PuzzleSource.Trap or PuzzleSource.OwnTrap or PuzzleSource.Opening;
 
     /// <summary>The solver's colour: the side to move after the opponent's first move.</summary>
     [JsonIgnore] public PieceColor SolverColor => Position.FromFen(Fen).SideToMove.Other();

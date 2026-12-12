@@ -52,6 +52,9 @@ public sealed class UciEngine : IAsyncDisposable
             WorkingDirectory = Path.GetDirectoryName(path)!
         };
         var process = Process.Start(info) ?? throw new InvalidOperationException("Die Engine startet nicht.");
+        // Thinking in the background must not slow down what else runs on the PC.
+        try { process.PriorityClass = ProcessPriorityClass.BelowNormal; }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
         var engine = new UciEngine(process);
         try
         {

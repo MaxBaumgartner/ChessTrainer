@@ -60,7 +60,7 @@ public sealed class PuzzleSession
         if (!Position.IsLegal(move)) return MoveVerdict.Illegal;
         var expected = _line[_next];
         bool lastMove = _next == _line.Count - 1;
-        bool matches = move == expected || (lastMove && Position.Play(move).IsCheckmate);
+        bool matches = move == expected || (lastMove && (Puzzle.Alternatives?.Contains(move.Uci) == true || Position.Play(move).IsCheckmate));
         if (!matches)
         {
             Failed = true;

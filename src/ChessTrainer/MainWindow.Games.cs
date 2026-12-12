@@ -187,7 +187,7 @@ public partial class MainWindow
         AnalyseButton.Content = _analysing != null ? "Abbrechen" : analysed ? "Analyse öffnen" : "Analysieren";
         AnalyseButton.IsEnabled = _analysing != null || row != null && (analysed || idle && EngineInstalled);
         int left = FilteredGames().Count(g => !_analyses.ContainsKey(g.Id));
-        AnalyseAllButton.Content = left > 0 ? $"Alle analysieren ({left})" : "Alle analysiert";
+        AnalyseAllButton.Content = left > 0 ? $"Alle analysieren ({left})" : _library is { Games.Count: > 0 } ? "Alle analysiert" : "Alle analysieren";
         AnalyseAllButton.IsEnabled = idle && EngineInstalled && left > 0;
         OlderGamesButton.IsEnabled = idle && _library is { HasOlder: true };
         LoadUserButton.IsEnabled = idle;

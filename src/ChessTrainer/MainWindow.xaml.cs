@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -323,6 +323,9 @@ public partial class MainWindow : Window
         GamesPage.Visibility = TabGames.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (TabGames.IsChecked == true) OnGamesShown();
         PlayPage.Visibility = TabPlay.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PageTitle.Text = TabPunish.IsChecked == true ? "Fallen & Fehler" : TabOpenings.IsChecked == true ? "Eröffnungen"
+            : TabPractice.IsChecked == true ? "Schnell-Übungen" : TabPlay.IsChecked == true ? "Gegen Stockfish spielen"
+            : TabGames.IsChecked == true ? "Meine Partien" : TabStats.IsChecked == true ? "Statistik" : "Puzzles";
         StatsPage.Visibility = TabStats.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -330,6 +333,8 @@ public partial class MainWindow : Window
     {
         foreach (var p in new FrameworkElement[] { MenuPanel, TrainPanel, EditorPanel, SettingsPanel, ExercisePanel, GamePanel, OpeningPanel, ReviewPanel })
             p.Visibility = p == panel ? Visibility.Visible : Visibility.Collapsed;
+        // The menu has the window to itself; the board comes with an exercise.
+        BoardArea.Visibility = SidePanel.Visibility = panel == MenuPanel ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void OnBackToMenu(object sender, RoutedEventArgs e)

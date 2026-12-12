@@ -41,6 +41,7 @@ public partial class MainWindow
     private async Task OpenGamesAsync()
     {
         _library = null;
+        _gamesOfOpening = null;
         _analyses.Clear();
         if (_progress.ChessComUser is { } user && ChessComClient.IsValidUser(user))
         {
@@ -142,7 +143,8 @@ public partial class MainWindow
     {
         string? time = GamesRapid.IsChecked == true ? "rapid" : GamesBlitz.IsChecked == true ? "blitz"
             : GamesBullet.IsChecked == true ? "bullet" : GamesDaily.IsChecked == true ? "daily" : null;
-        return (_library?.Games ?? []).Where(g => time == null || g.TimeClass == time).ToList();
+        return (_library?.Games ?? [])
+            .Where(g => (time == null || g.TimeClass == time) && (_gamesOfOpening == null || _gamesOfOpening.Games.Any(o => o.Id == g.Id))).ToList();
     }
 
     private static string TimeClassName(string time) => time switch
@@ -174,7 +176,10 @@ public partial class MainWindow
                 : _library.Games.Count == 0 ? "Keine Partien gefunden."
                 : $"{_library.Games.Count} Partien geladen, {_library.Games.Count(g => _analyses.ContainsKey(g.Id))} analysiert." +
                   (EngineInstalled ? "" : " Zum Analysieren fehlt noch Stockfish: herunterladen kannst du es bei „Spielen“.");
+        GamesOfOpeningButton.Visibility = _gamesOfOpening != null ? Visibility.Visible : Visibility.Collapsed;
+        GamesOfOpeningButton.Content = _gamesOfOpening is { } only ? $"Nur: {only.Title} als {Notation.ColorName(only.Side)}   ✕" : "";
         RefreshGameButtons();
+        RefreshOpeningStats();
         int open = OpenBlunders().Count;
         OwnBlundersBox.Content = "Patzer aus meinen Partien" + (open > 0 ? $" ({open} offen)" : _library == null || _analyses.Count == 0 ? " (erst Partien analysieren)" : " (keine offen)");
     }
@@ -421,6 +426,7 @@ public partial class MainWindow
         EvalBarView.WhiteWin = review.WhiteWins[at];
         EvalBarView.Text = ScoreText(eval, whiteToMove);
         ReviewGraph.Current = at;
+        ContinueButton.IsEnabled = EngineInstalled && position.LegalMoves().Count > 0;
         Board.Arrow = null;
         Board.Badge = null;
         BoardCaption.Text = "";
@@ -495,6 +501,26 @@ public partial class MainWindow
         if (to is not { } at) return;
         ShowReviewMove(at);
         e.Handled = true;
+    }
+
+    /// <summary>Plays on from the position on the board against the opponent chosen at "Spielen".</summary>
+    private void OnContinueHere(object sender, RoutedEventArgs e)
+    {
+        if (_review is not { } review || !ContinueButton.IsEnabled) return;
+        var level = (LevelList.SelectedItem as LevelRow)?.Level ?? EngineLevel.All[2];
+        var position = _reviewAt == 0 ? Position.Start : review.Moves[_reviewAt - 1].After;
+        var player = review.Game.IsWhite(_library?.User ?? review.Game.White) ? PieceColor.White : PieceColor.Black;
+        int at = _reviewAt;
+        CloseReview();
+        StartGame(new GameState { Level = level, Player = player, Start = position, From = (review.Game, at) });
+    }
+
+    private void OnReturnToReview(object sender, RoutedEventArgs e)
+    {
+        if (_game?.From is not { } from || !_analyses.TryGetValue(from.Game.Id, out var analysis)) return;
+        _game = null;
+        OpenReview(from.Game, analysis);
+        ShowReviewMove(from.At);
     }
 
     /// <summary>Puts the board back for the other modes.</summary>

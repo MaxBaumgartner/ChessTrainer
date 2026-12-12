@@ -280,6 +280,11 @@ public partial class MainWindow
             EditorMove(move);
             return;
         }
+        if (_guess != null && ExercisePanel.Visibility == Visibility.Visible)
+        {
+            GuessMove(move);
+            return;
+        }
         if (_opening != null && OpeningPanel.Visibility == Visibility.Visible)
         {
             OpeningMove(move);

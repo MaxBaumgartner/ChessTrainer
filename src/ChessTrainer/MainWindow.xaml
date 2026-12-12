@@ -75,6 +75,18 @@
                         <TextBlock Text="Meine Partien" VerticalAlignment="Center"/>
                     </DockPanel>
                 </RadioButton>
+                <RadioButton x:Name="TabOpeningStats" GroupName="Page" Style="{StaticResource Nav}" Checked="OnTabChanged">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="&#xE9F9;" FontFamily="Segoe MDL2 Assets" FontSize="17" Width="32" VerticalAlignment="Center"/>
+                        <TextBlock Text="Eröffnungs-Analyse" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton x:Name="TabMasters" GroupName="Page" Style="{StaticResource Nav}" Checked="OnTabChanged">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="&#xE734;" FontFamily="Segoe MDL2 Assets" FontSize="17" Width="32" VerticalAlignment="Center"/>
+                        <TextBlock Text="Meisterpartien" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </RadioButton>
                 <TextBlock Text="Fortschritt" Style="{StaticResource NavHead}"/>
                 <RadioButton x:Name="TabStats" GroupName="Page" Style="{StaticResource Nav}" Checked="OnTabChanged">
                     <DockPanel>
@@ -313,6 +325,8 @@
                                 <RadioButton x:Name="GamesBullet" GroupName="GamesTime" Style="{StaticResource Chip}" Content="Bullet" Checked="OnGamesFilter"/>
                                 <RadioButton x:Name="GamesDaily" GroupName="GamesTime" Style="{StaticResource Chip}" Content="Täglich" Checked="OnGamesFilter"/>
                             </StackPanel>
+                            <Button x:Name="GamesOfOpeningButton" DockPanel.Dock="Top" HorizontalAlignment="Left" Padding="12,6" Margin="0,0,0,8"
+                                    Visibility="Collapsed" Click="OnClearGamesOfOpening" ToolTip="Wieder alle Partien zeigen"/>
                             <ListBox x:Name="GameList" MouseDoubleClick="OnAnalyse" SelectionChanged="OnGameSelected">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
@@ -331,9 +345,107 @@
                             </ListBox>
                         </DockPanel>
 
+                        <!-- Strong and weak openings -->
+                        <DockPanel x:Name="OpeningStatsPage" Visibility="Collapsed">
+                            <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                                <Button x:Name="StatPracticeButton" Content="Eröffnung üben" Style="{StaticResource Primary}" Click="OnStatPractice"/>
+                                <UniformGrid Columns="3" Margin="0,8,0,0">
+                                    <Button x:Name="StatPunishButton" Content="Fehler bestrafen" Margin="0,0,4,0" Click="OnStatPunish"
+                                            ToolTip="Stellungen aus dieser Eröffnung, in denen der Gegner gerade gepatzt hat"/>
+                                    <Button x:Name="StatGamesButton" Content="Partien ansehen" Margin="4,0,4,0" Click="OnStatGames"/>
+                                    <Button x:Name="StatOlderButton" Content="Mehr Partien laden" Margin="4,0,0,0" Click="OnLoadOlder"/>
+                                </UniformGrid>
+                            </StackPanel>
+                            <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="OpeningStatsText" TextWrapping="Wrap" FontSize="15" FontWeight="SemiBold" LineHeight="23"/>
+                                    <TextBlock x:Name="OpeningStatsDetail" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12.5" LineHeight="19" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                                <RadioButton x:Name="StatsBoth" GroupName="StatsColor" Style="{StaticResource Chip}" Content="Beide Farben" IsChecked="True" Checked="OnStatsFilter"/>
+                                <RadioButton x:Name="StatsWhite" GroupName="StatsColor" Style="{StaticResource Chip}" Content="Weiß" Checked="OnStatsFilter"/>
+                                <RadioButton x:Name="StatsBlack" GroupName="StatsColor" Style="{StaticResource Chip}" Content="Schwarz" Margin="0,0,26,0" Checked="OnStatsFilter"/>
+                                <RadioButton x:Name="StatsAll" GroupName="StatsTime" Style="{StaticResource Chip}" Content="Alle Zeiten" IsChecked="True" Checked="OnStatsFilter"/>
+                                <RadioButton x:Name="StatsRapid" GroupName="StatsTime" Style="{StaticResource Chip}" Content="Schnell" Checked="OnStatsFilter"/>
+                                <RadioButton x:Name="StatsBlitz" GroupName="StatsTime" Style="{StaticResource Chip}" Content="Blitz" Checked="OnStatsFilter"/>
+                                <RadioButton x:Name="StatsBullet" GroupName="StatsTime" Style="{StaticResource Chip}" Content="Bullet" Checked="OnStatsFilter"/>
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Erwartet = was die Wertungen von dir und deinen Gegnern vorhersagen" Foreground="{StaticResource Muted}"
+                                       FontSize="12" TextAlignment="Right" Margin="0,0,16,2"/>
+                            <ListBox x:Name="OpeningStatList" SelectionChanged="OnOpeningStatSelected">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel ToolTip="{Binding Results}">
+                                            <StackPanel DockPanel.Dock="Right" Width="160" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Score}" FontWeight="Bold" FontSize="16" TextAlignment="Right" Foreground="{Binding VerdictBrush}"/>
+                                                <TextBlock Text="{Binding Verdict}" FontSize="12" TextAlignment="Right" Foreground="{Binding VerdictBrush}"/>
+                                            </StackPanel>
+                                            <Grid DockPanel.Dock="Right" Width="170" Height="10" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="{Binding Wins}"/>
+                                                    <ColumnDefinition Width="{Binding Draws}"/>
+                                                    <ColumnDefinition Width="{Binding Losses}"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Background="{StaticResource Accent}"/>
+                                                <Border Grid.Column="1" Background="#8A8782"/>
+                                                <Border Grid.Column="2" Background="{StaticResource Bad}"/>
+                                            </Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+
+                        <!-- Guessing master games -->
+                        <DockPanel x:Name="MastersPage" Visibility="Collapsed">
+                            <Button DockPanel.Dock="Bottom" Content="Züge raten" Style="{StaticResource Primary}" Margin="0,12,0,0" Click="OnStartMaster"/>
+                            <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,8"
+                                       Text="Spiel eine berühmte Partie aus der Sicht des Siegers nach und rate jeden seiner Züge. Oben stehen die kurzen, leichteren."/>
+                            <ListBox x:Name="MasterList" MouseDoubleClick="OnStartMaster">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Best}" Foreground="{StaticResource Accent}" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" ToolTip="Dein bestes Ergebnis"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+
                         <!-- Practice: rush, coordinates, blind -->
                         <ScrollViewer x:Name="PracticePage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,0,10,0">
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="Notation lernen" FontSize="17" FontWeight="SemiBold"/>
+                                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,2,0,8"
+                                                   Text="Lerne die Namen der Felder ohne Zeitdruck: Du hörst und liest „e4“ und klickst das Feld an, oder ein Feld leuchtet und du tippst seinen Namen."/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <RadioButton x:Name="NotationClick" GroupName="Notation" Style="{StaticResource Chip}" Content="Feld anklicken" IsChecked="True" Checked="OnPracticeOption"/>
+                                            <RadioButton x:Name="NotationType" GroupName="Notation" Style="{StaticResource Chip}" Content="Feld eintippen" Checked="OnPracticeOption"/>
+                                            <RadioButton x:Name="NotationMixed" GroupName="Notation" Style="{StaticResource Chip}" Content="Gemischt" Checked="OnPracticeOption"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <CheckBox x:Name="SpeakBox" Content="Felder vorlesen" Margin="0,0,18,0" Click="OnSpeakToggled"/>
+                                            <CheckBox x:Name="NotationLabelsBox" Content="Beschriftung am Rand" Margin="0,0,18,0" ToolTip="Zum Anfangen: Buchstaben und Zahlen stehen am Brettrand"/>
+                                            <CheckBox x:Name="NotationBlackBox" Content="Als Schwarz"/>
+                                        </StackPanel>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Start" Style="{StaticResource Primary}" Padding="22,6" Click="OnStartNotation"/>
+                                            <TextBlock x:Name="NotationRecordText" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
                                 <Border Style="{StaticResource Card}" Margin="0,0,0,10">
                                     <StackPanel>
                                         <TextBlock Text="Puzzle Rush" FontSize="17" FontWeight="SemiBold"/>
@@ -541,13 +653,17 @@
                                 <TextBlock x:Name="ExerciseDetail" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" Foreground="{StaticResource Muted}"/>
                             </StackPanel>
                         </Border>
+                        <TextBox x:Name="ExerciseInput" FontSize="40" FontWeight="Bold" TextAlignment="Center" MaxLength="3" Width="150" Margin="0,14,0,0"
+                                 Visibility="Collapsed" TextChanged="OnExerciseInput"/>
                         <UniformGrid x:Name="PieceAnswers" Columns="7" Margin="0,14,0,0" Visibility="Collapsed"/>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom">
                         <Button x:Name="ExerciseMainButton" Style="{StaticResource Primary}" Click="OnExerciseMain"/>
                         <Button Content="Zum Menü" Margin="0,8,0,0" Click="OnBackToMenu"/>
                     </StackPanel>
-                    <Grid/>
+                    <ScrollViewer x:Name="ExerciseScroll" Margin="0,14,0,10" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <TextBlock x:Name="ExerciseMoves" TextWrapping="Wrap" FontSize="15" LineHeight="22" Margin="0,0,8,0" Foreground="{StaticResource Muted}"/>
+                    </ScrollViewer>
                 </DockPanel>
 
                 <!-- Practising an opening -->
@@ -598,6 +714,7 @@
                             <Button x:Name="GameHintButton" Content="Tipp" Margin="4,0,0,0" Click="OnGameHint"/>
                         </UniformGrid>
                         <Button x:Name="ResignButton" Content="Aufgeben" Margin="0,8,0,0" Click="OnResign"/>
+                        <Button x:Name="GameReturnButton" Content="Zurück zur Analyse" Margin="0,8,0,0" Click="OnReturnToReview"/>
                         <Button x:Name="GameAgainButton" Content="Nochmal" Style="{StaticResource Primary}" Margin="0,8,0,0" Click="OnGameAgain"/>
                         <Button Content="Zum Menü" Margin="0,8,0,0" Click="OnBackToMenu"/>
                     </StackPanel>
@@ -657,6 +774,8 @@
                             <Button Content="Nächster Fehler" Margin="0,0,4,0" Click="OnReviewNextBlunder" Focusable="False"/>
                             <Button Content="Brett drehen" Margin="4,0,0,0" Click="OnReviewFlip" Focusable="False"/>
                         </UniformGrid>
+                        <Button x:Name="ContinueButton" Content="Ab hier gegen Stockfish weiterspielen" Margin="0,8,0,0" Click="OnContinueHere" Focusable="False"
+                                ToolTip="Die Spielstärke stellst du bei „Spielen“ ein"/>
                         <Button Content="Zurück zu den Partien" Margin="0,8,0,0" Click="OnBackToMenu"/>
                     </StackPanel>
                     <ScrollViewer Margin="0,10,0,0" VerticalScrollBarVisibility="Auto" Focusable="False">

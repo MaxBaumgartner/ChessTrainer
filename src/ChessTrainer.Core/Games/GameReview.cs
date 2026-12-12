@@ -99,7 +99,7 @@ public sealed class GameReview
         return known;
     });
 
-    private static string Key(Position position) => string.Join(' ', position.ToFen().Split(' ').Take(3));
+    internal static string Key(Position position) => string.Join(' ', position.ToFen().Split(' ').Take(3));
 
     public GameReview(PlayedGame game, IReadOnlyList<PositionEval> evals)
     {

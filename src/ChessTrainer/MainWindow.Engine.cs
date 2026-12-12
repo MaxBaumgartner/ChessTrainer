@@ -152,6 +152,8 @@ public partial class MainWindow
         /// <summary>Takebacks or hints: the game no longer counts for the statistics.</summary>
         public bool Helped { get; set; }
         public bool Over { get; set; }
+        /// <summary>The analysed game it goes on from, and after how many half-moves; such a game does not count.</summary>
+        public (Core.Games.PlayedGame Game, int At)? From { get; init; }
         /// <summary>Moves the player has made.</summary>
         public int PlayerMoves
         {
@@ -188,8 +190,8 @@ public partial class MainWindow
     private void OnGameAgain(object sender, RoutedEventArgs e)
     {
         if (_game is not { } old) return;
-        var color = old.Endgame == null && PlayRandom.IsChecked == true ? (_random.Next(2) == 0 ? PieceColor.White : PieceColor.Black) : old.Player;
-        StartGame(new GameState { Level = old.Level, Endgame = old.Endgame, Player = color, Start = old.Start });
+        var color = old.Endgame == null && old.From == null && PlayRandom.IsChecked == true ? (_random.Next(2) == 0 ? PieceColor.White : PieceColor.Black) : old.Player;
+        StartGame(new GameState { Level = old.Level, Endgame = old.Endgame, Player = color, Start = old.Start, From = old.From });
     }
 
     private async void StartGame(GameState game)
@@ -219,7 +221,8 @@ public partial class MainWindow
         else
         {
             GameTitle.Text = $"Partie gegen Stufe {game.Level.Number}";
-            GameSubtitle.Text = $"{game.Level.Name}, etwa {game.Level.ApproxElo} Elo";
+            GameSubtitle.Text = $"{game.Level.Name}, etwa {game.Level.ApproxElo} Elo" +
+                                (game.From != null ? ". Ab der Stellung aus deiner Partie; zählt nicht für die Statistik." : "");
         }
         UpdateGameView(null);
         if (game.Start.SideToMove != game.Player) await EngineTurnAsync(game);
@@ -229,7 +232,7 @@ public partial class MainWindow
     private void PlayerTurn(GameState game)
     {
         Board.Interactive = game.Player;
-        SetGameStatus("Du bist am Zug", game.Helped && game.Endgame == null ? "Die Partie zählt nicht für die Statistik (Zug zurück oder Tipp)." : "", null);
+        SetGameStatus("Du bist am Zug", game.Helped && game.Endgame == null && game.From == null ? "Die Partie zählt nicht für die Statistik (Zug zurück oder Tipp)." : "", null);
         UpdateGameButtons();
     }
 
@@ -323,6 +326,7 @@ public partial class MainWindow
             }
             else detail = "Das Ziel ist nicht erreicht. Versuch es nochmal!";
         }
+        else if (game.From != null) detail = won ? "So geht's! Aus dieser Stellung hast du gewonnen." : lost ? "Probier es mit „Nochmal“ anders." : "Unentschieden.";
         else if (game.Helped) detail = "Mit Zug zurück oder Tipp – die Partie zählt nicht für die Statistik.";
         else
         {
@@ -383,6 +387,7 @@ public partial class MainWindow
         TakebackButton.IsEnabled = turn && _game!.History.Count >= 3;
         GameHintButton.IsEnabled = turn;
         ResignButton.IsEnabled = _game is { Over: false };
+        GameReturnButton.Visibility = _game?.From != null ? Visibility.Visible : Visibility.Collapsed;
         GameAgainButton.Visibility = _game is { Over: true } ? Visibility.Visible : Visibility.Collapsed;
         ResignButton.Visibility = _game is { Over: true } ? Visibility.Collapsed : Visibility.Visible;
     }

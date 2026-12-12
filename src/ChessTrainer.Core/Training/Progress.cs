@@ -48,6 +48,12 @@ public sealed class Progress
     public int CleanSolves { get; set; }
     public Dictionary<string, int> RushBest { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, int> CoordinatesBest { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Learning the squares: most right at the first try per mode.</summary>
+    public Dictionary<string, int> NotationBest { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Squares are read out.</summary>
+    public bool SpeakSquares { get; set; } = true;
+    /// <summary>Guessing master games: id → best percent.</summary>
+    public Dictionary<string, int> MasterBest { get; set; } = new(StringComparer.Ordinal);
     public int BlindRounds { get; set; }
     public int BlindPerfect { get; set; }
     /// <summary>Games won against the computer, per level.</summary>

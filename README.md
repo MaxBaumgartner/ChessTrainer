@@ -14,6 +14,10 @@ Eine Windows-App zum Schach-Üben – offline; nur die eigenen chess.com-Partien
 - **Üben**: Puzzle Rush (3 Minuten, 5 Minuten oder Überleben – immer schwerer, drei Fehler und Schluss), Koordinaten-Training (10, 15 oder 20 Sekunden) und Blind-Quiz (Stellung merken, dann „Wo steht der schwarze König?“).
 - **Spielen gegen Stockfish**: 8 Stufen von Anfänger (≈ 500) bis volle Stärke, Zug zurück und Tipp. Endspiele gegen die volle Stärke: Dame, Turm, zwei Türme, zwei Läufer, Bauer zur Dame.
 - **Partien von chess.com**: Benutzernamen eingeben (ohne Login), die fertigen Partien werden geladen. Stockfish analysiert sie auf dem eigenen PC: Genauigkeit für beide Seiten, Bewertungsbalken, Verlaufskurve, bester Zug als Pfeil und ein Urteil pro Zug von „Brillant“ bis „Patzer“ (eigene Regeln, also nicht immer gleich wie auf chess.com). Einmal analysierte Partien öffnen sich sofort, auch ohne Internet.
+- **Ab hier weiterspielen**: Aus jeder Stellung einer analysierten Partie gegen Stockfish weiterspielen, danach zurück zur Analyse.
+- **Eröffnungs-Analyse**: Welche Eröffnungen liegen dir, welche nicht? Punkte pro Eröffnung und Farbe im Vergleich zu dem, was die Wertungen erwarten lassen, dazu Theorietiefe, Stellung nach Zug 10 und Patzer pro Partiephase (aus analysierten Partien). Mit einem Klick zur passenden Übung.
+- **Meisterpartien**: Zwölf berühmte Partien (Unsterbliche, Opernpartie, Partie des Jahrhunderts …) aus der Sicht des Siegers nachspielen und jeden Zug raten.
+- **Notation lernen**: Ein Feld wird genannt und vorgelesen (abschaltbar, Stimme von Windows) und du klickst es an, oder ein Feld leuchtet und du tippst seinen Namen. Ohne Zeitdruck, falsche Felder kommen wieder.
 - **Eigene Patzer als Rätsel**: Stellungen, in denen du in deinen Partien danebengegriffen hast, kommen etwa bei jedem vierten Rätsel (abschaltbar, ohne Wertung).
 - **„Warum war mein Zug falsch?“**: Nach einem Fehler im Rätsel zeigt Stockfish die Widerlegung.
 - **Fortschritt**: Wertung für Taktik und Fallen mit Verlaufskurve, Prozent gelöst pro Thema, Rekorde, 27 Erfolge. Falsch gelöste Rätsel kommen nach 1, 3, 7, 14 und 30 Tagen wieder.

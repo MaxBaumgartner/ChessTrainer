@@ -12,6 +12,8 @@ public partial class App : Application
     public static string ProgressPath => Path.Combine(DataDir, "fortschritt.json");
     public static string OwnTrapsPath => Path.Combine(DataDir, "eigene-fallen.json");
     public static string PuzzlePath => Path.Combine(DataDir, "raetsel.bin");
+    /// <summary>A development run that only takes a picture.</summary>
+    public static bool IsSnapshot { get; private set; }
     /// <summary>The player's chess.com games and their analyses.</summary>
     public static string GamesDir => Path.Combine(DataDir, "partien");
     /// <summary>Stockfish, downloaded on request (GPLv3, not part of this program).</summary>
@@ -19,7 +21,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        bool snapshot = e.Args.Length >= 2 && e.Args[0] == "--screenshot";
+        bool snapshot = IsSnapshot = e.Args.Length >= 2 && e.Args[0] == "--screenshot";
         DispatcherUnhandledException += (_, args) =>
         {
             try

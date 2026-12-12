@@ -140,7 +140,7 @@ public partial class MainWindow
 
     #region Exercises: coordinates and blind quiz
 
-    private enum ExerciseKind { Coordinates, Blind }
+    private enum ExerciseKind { Coordinates, Blind, Notation, Guess }
 
     private ExerciseKind _exercise;
     private DispatcherTimer? _exerciseTimer;
@@ -180,6 +180,12 @@ public partial class MainWindow
         Board.GoodSquare = null;
         Board.LastMove = null;
         PieceAnswers.Visibility = Visibility.Collapsed;
+        _notation = null;
+        _guess = null;
+        ExerciseInput.Visibility = Visibility.Collapsed;
+        ExerciseMoves.Text = "";
+        ExerciseMainButton.IsEnabled = true;
+        ExerciseLeftText.Foreground = (Brush)FindResource("Fg");
         ExerciseCard.Background = (Brush)FindResource("CardBg");
     }
 
@@ -201,6 +207,8 @@ public partial class MainWindow
     private void OnExerciseMain(object sender, RoutedEventArgs e)
     {
         if (_exercise == ExerciseKind.Coordinates) BeginCoordinates();
+        else if (_exercise == ExerciseKind.Notation) OnStartNotation(sender, e);
+        else if (_exercise == ExerciseKind.Guess) OnGuessButton();
         else if (_blindPhase == 0) StartBlindQuestions();
         else OnStartBlind(sender, e);
     }
@@ -209,7 +217,8 @@ public partial class MainWindow
     {
         if (ExercisePanel.Visibility != Visibility.Visible) return;
         if (_exercise == ExerciseKind.Coordinates) CoordinateClick(square);
-        else BlindSquare(square);
+        else if (_exercise == ExerciseKind.Notation) NotationClicked(square);
+        else if (_exercise == ExerciseKind.Blind) BlindSquare(square);
     }
 
     // --- Coordinates ---

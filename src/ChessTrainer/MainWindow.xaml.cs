@@ -177,6 +177,20 @@ public partial class MainWindow : Window
             OnStartMixed(this, new RoutedEventArgs());
         }
         else if (action == "tab:games") TabGames.IsChecked = true;
+        else if (action == "tab:openingstats") TabOpeningStats.IsChecked = true;
+        else if (action == "tab:masters") TabMasters.IsChecked = true;
+        else if (action == "statgames") OnStatGames(this, new RoutedEventArgs());
+        else if (action.StartsWith("notation:"))
+        {
+            (action[9..] == "type" ? NotationType : NotationClick).IsChecked = true;
+            OnStartNotation(this, new RoutedEventArgs());
+        }
+        else if (action == "right" && _notation is { Finished: false } squares) AnswerNotation(squares.Current);
+        else if (action.StartsWith("input:")) ExerciseInput.Text = action[6..];
+        else if (action.StartsWith("master:")) StartGuess(MasterGames.All.First(g => g.Id == action[7..]));
+        else if (action.StartsWith("move:") && _guess is { } guessing) OnBoardMove(San.Parse(guessing.Position, action[5..]));
+        else if (action == "continue") OnContinueHere(this, new RoutedEventArgs());
+        else if (action == "return") OnReturnToReview(this, new RoutedEventArgs());
         else if (action.StartsWith("user:"))
         {
             UserBox.Text = action[5..];
@@ -272,6 +286,7 @@ public partial class MainWindow : Window
         RefreshOpenings();
         RefreshPunish();
         RefreshGames();
+        RefreshMasters();
         RefreshStats();
     }
 
@@ -302,6 +317,7 @@ public partial class MainWindow : Window
 
     private void RefreshPractice()
     {
+        RefreshNotation();
         string mode = RushMode;
         RushRecordText.Text = _db == null ? "Braucht die Rätsel-Datenbank" : RecordText(_progress.RushBest, mode, "Rätsel");
         string seconds = Coord10.IsChecked == true ? "10" : Coord20.IsChecked == true ? "20" : "15";
@@ -322,10 +338,13 @@ public partial class MainWindow : Window
         PracticePage.Visibility = TabPractice.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         GamesPage.Visibility = TabGames.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (TabGames.IsChecked == true) OnGamesShown();
+        OpeningStatsPage.Visibility = TabOpeningStats.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        RefreshOpeningStats();
+        MastersPage.Visibility = TabMasters.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PlayPage.Visibility = TabPlay.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageTitle.Text = TabPunish.IsChecked == true ? "Fallen & Fehler" : TabOpenings.IsChecked == true ? "Eröffnungen"
             : TabPractice.IsChecked == true ? "Schnell-Übungen" : TabPlay.IsChecked == true ? "Gegen Stockfish spielen"
-            : TabGames.IsChecked == true ? "Meine Partien" : TabStats.IsChecked == true ? "Statistik" : "Puzzles";
+            : TabGames.IsChecked == true ? "Meine Partien" : TabOpeningStats.IsChecked == true ? "Eröffnungs-Analyse" : TabMasters.IsChecked == true ? "Meisterpartien" : TabStats.IsChecked == true ? "Statistik" : "Puzzles";
         StatsPage.Visibility = TabStats.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -348,6 +367,8 @@ public partial class MainWindow : Window
         _mixed = null;
         _direct = false;
         CloseReview();
+        _guess = null;
+        _notation = null;
         _dailyPuzzleShown = null;
         _showingWhy = false;
         StopRush();
@@ -463,6 +484,8 @@ public partial class MainWindow : Window
         string Best(Dictionary<string, int> d, string key) => d.TryGetValue(key, out int v) ? v.ToString() : "–";
         AddLine($"Puzzle Rush: 3 Min {Best(_progress.RushBest, "3")} · 5 Min {Best(_progress.RushBest, "5")} · Überleben {Best(_progress.RushBest, "ueberleben")}", 14, FontWeights.Normal);
         AddLine($"Koordinaten: 10 s {Best(_progress.CoordinatesBest, "10")} · 15 s {Best(_progress.CoordinatesBest, "15")} · 20 s {Best(_progress.CoordinatesBest, "20")}", 14, FontWeights.Normal);
+        AddLine($"Notation: anklicken {Best(_progress.NotationBest, "klicken")} · eintippen {Best(_progress.NotationBest, "eingeben")} · gemischt {Best(_progress.NotationBest, "gemischt")} (von {NotationRound.Squares})", 14, FontWeights.Normal);
+        AddLine($"Meisterpartien: {_progress.MasterBest.Count} von {MasterGames.All.Count} nachgespielt", 14, FontWeights.Normal);
         AddLine($"Blind-Quiz: {_progress.BlindPerfect} von {_progress.BlindRounds} fehlerfrei", 14, FontWeights.Normal);
         AddLine($"Längste Serie ohne Fehler: {_progress.BestCleanStreak} Rätsel · Tägliches Rätsel: {_progress.BestDailyStreak} Tage am Stück", 14, FontWeights.Normal);
         int won = _progress.GamesWon.Values.Sum(), drawn = _progress.GamesDrawn.Values.Sum();
